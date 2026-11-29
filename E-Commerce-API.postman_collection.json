@@ -1,0 +1,3771 @@
+{
+  "info": {
+    "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
+    "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
+    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod + Express 5 + Mongoose 9) covering Categories, SubCategories (Direct & Nested), Brands, Colors, Products, Query Features, auto-saving ID scripts, and saved Success & Failure example responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "65f1a2b3c4d5e6f7a8b9c0d1",
+      "type": "string"
+    },
+    {
+      "key": "subCategoryId",
+      "value": "65f1b111c4d5e6f7a8b9c111",
+      "type": "string"
+    },
+    {
+      "key": "brandId",
+      "value": "65f1c222c4d5e6f7a8b9c222",
+      "type": "string"
+    },
+    {
+      "key": "colorId",
+      "value": "65f1e444c4d5e6f7a8b9c444",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "65f1d333c4d5e6f7a8b9c333",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories?page=1&limit=5&sort=-createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                },
+                {
+                  "key": "keyword",
+                  "value": "elec",
+                  "disabled": true
+                },
+                {
+                  "key": "fields",
+                  "value": "name,slug,image",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories?page=1&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n      \"name\": \"Electronics\",\n      \"slug\": \"electronics\",\n      \"image\": \"https://example.com/categories/electronics.png\",\n      \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n      \"updatedAt\": \"2026-11-28T10:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"name\": \"Electronics\",\n    \"slug\": \"electronics\",\n    \"image\": \"https://example.com/categories/electronics.png\",\n    \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"id\",\n      \"message\": \"Invalid category id format\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronics\",\n  \"image\": \"https://example.com/categories/electronics.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics\",\n  \"image\": \"https://example.com/categories/electronics.png\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"name\": \"Electronics\",\n    \"slug\": \"electronics\",\n    \"image\": \"https://example.com/categories/electronics.png\",\n    \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Zod Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"El\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"name\",\n      \"message\": \"Category name is too short (min 3 characters)\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Bad Request - Duplicate Name",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Duplicate value for name: \\\"Electronics\\\". Please use another value.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('categoryId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Consumer Electronics\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Consumer Electronics\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"name\": \"Consumer Electronics\",\n    \"slug\": \"consumer-electronics\",\n    \"image\": \"https://example.com/categories/electronics.png\",\n    \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:05:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Consumer Electronics\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. SubCategories (Direct)",
+      "item": [
+        {
+          "name": "Get All SubCategories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories?page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subcategories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt",
+                  "disabled": true
+                },
+                {
+                  "key": "keyword",
+                  "value": "phone",
+                  "disabled": true
+                },
+                {
+                  "key": "fields",
+                  "value": "name,slug,category",
+                  "disabled": true
+                },
+                {
+                  "key": "category",
+                  "value": "{{categoryId}}",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories?page=1&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n      \"name\": \"Smartphones\",\n      \"slug\": \"smartphones\",\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n      \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single SubCategory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories/{{subCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subcategories",
+                "{{subCategoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f1b111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f1b111c4d5e6f7a8b9c111"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": {\n      \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n      \"name\": \"Electronics\"\n    },\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"id\",\n      \"message\": \"Invalid SubCategory id format\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create SubCategory (Direct)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subcategories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Smartphones\",\n  \"category\": \"{{categoryId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Smartphones\",\n  \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Category Not Found (Zod)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Smartphones\",\n  \"category\": \"65f19999c4d5e6f7a8b9c999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"category\",\n      \"message\": \"No category found for this id: 65f19999c4d5e6f7a8b9c999\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('subCategoryId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update SubCategory",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories/{{subCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subcategories",
+                "{{subCategoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mobile Phones\",\n  \"category\": \"{{categoryId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f1b111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f1b111c4d5e6f7a8b9c111"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Mobile Phones\",\n  \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Mobile Phones\",\n    \"slug\": \"mobile-phones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:20:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Mobile Phones\",\n  \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete SubCategory",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories/{{subCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subcategories",
+                "{{subCategoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f1b111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f1b111c4d5e6f7a8b9c111"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/subcategories/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "subcategories",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Nested Routes (Category -> SubCategories)",
+      "item": [
+        {
+          "name": "Get SubCategories of Category (Nested)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}/subcategories?page=1&limit=10&sort=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}",
+                "subcategories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "name"
+                },
+                {
+                  "key": "keyword",
+                  "value": "phone",
+                  "disabled": true
+                },
+                {
+                  "key": "fields",
+                  "value": "name,slug,category",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Filtered by Category",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1/subcategories?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1",
+                    "subcategories"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n      \"name\": \"Smartphones\",\n      \"slug\": \"smartphones\",\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n      \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid categoryId (CastError)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/invalid-mongo-id/subcategories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "invalid-mongo-id",
+                    "subcategories"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Invalid category: invalid-mongo-id\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create SubCategory under Category (Nested)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}/subcategories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}",
+                "subcategories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Smartphones\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success (category auto-filled)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1/subcategories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1",
+                    "subcategories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Smartphones\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Parent Category Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f19999c4d5e6f7a8b9c999/subcategories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f19999c4d5e6f7a8b9c999",
+                    "subcategories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Smartphones\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"category\",\n      \"message\": \"No category found for this id: 65f19999c4d5e6f7a8b9c999\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('subCategoryId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update SubCategory (Nested)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}/subcategories/{{subCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}",
+                "subcategories",
+                "{{subCategoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mobile Phones\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1/subcategories/65f1b111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1",
+                    "subcategories",
+                    "65f1b111c4d5e6f7a8b9c111"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Mobile Phones\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Mobile Phones\",\n    \"slug\": \"mobile-phones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:20:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete SubCategory (Nested)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}/subcategories/{{subCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}",
+                "subcategories",
+                "{{subCategoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/65f1a2b3c4d5e6f7a8b9c0d1/subcategories/65f1b111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "65f1a2b3c4d5e6f7a8b9c0d1",
+                    "subcategories",
+                    "65f1b111c4d5e6f7a8b9c111"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Brands",
+      "item": [
+        {
+          "name": "Get All Brands",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands?page=1&limit=5&sort=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "name"
+                },
+                {
+                  "key": "keyword",
+                  "value": "app",
+                  "disabled": true
+                },
+                {
+                  "key": "fields",
+                  "value": "name,slug,image",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands?page=1&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n      \"name\": \"Apple\",\n      \"slug\": \"apple\",\n      \"image\": \"https://example.com/brands/apple.png\",\n      \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n      \"updatedAt\": \"2026-11-28T10:30:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Brand",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{brandId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands",
+                "{{brandId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/65f1c222c4d5e6f7a8b9c222",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "65f1c222c4d5e6f7a8b9c222"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"name\": \"Apple\",\n    \"slug\": \"apple\",\n    \"image\": \"https://example.com/brands/apple.png\",\n    \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:30:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"id\",\n      \"message\": \"Invalid brand id format\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Brand",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Apple\",\n  \"image\": \"https://example.com/brands/apple.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Apple\",\n  \"image\": \"https://example.com/brands/apple.png\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"name\": \"Apple\",\n    \"slug\": \"apple\",\n    \"image\": \"https://example.com/brands/apple.png\",\n    \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:30:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Zod Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ap\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"name\",\n      \"message\": \"Brand name is too short (min 3 characters)\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('brandId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Brand",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{brandId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands",
+                "{{brandId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Apple Inc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/65f1c222c4d5e6f7a8b9c222",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "65f1c222c4d5e6f7a8b9c222"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Apple Inc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"name\": \"Apple Inc\",\n    \"slug\": \"apple-inc\",\n    \"image\": \"https://example.com/brands/apple.png\",\n    \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:35:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Brand",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{brandId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands",
+                "{{brandId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/65f1c222c4d5e6f7a8b9c222",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "65f1c222c4d5e6f7a8b9c222"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Colors",
+      "item": [
+        {
+          "name": "Get All Colors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/colors?page=1&limit=10&sort=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "name"
+                },
+                {
+                  "key": "keyword",
+                  "value": "red",
+                  "disabled": true
+                },
+                {
+                  "key": "fields",
+                  "value": "name,hexCode,slug",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n      \"name\": \"Midnight Red\",\n      \"slug\": \"midnight-red\",\n      \"hexCode\": \"#FF0000\",\n      \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n      \"updatedAt\": \"2026-11-28T10:40:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Color",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/colors/{{colorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colors",
+                "{{colorId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f1e444c4d5e6f7a8b9c444",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f1e444c4d5e6f7a8b9c444"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Midnight Red\",\n    \"slug\": \"midnight-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:40:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"id\",\n      \"message\": \"Invalid color id format\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Color",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/colors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Midnight Red\",\n  \"hexCode\": \"#ff0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success (hexCode auto-uppercased)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Midnight Red\",\n  \"hexCode\": \"#ff0000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Midnight Red\",\n    \"slug\": \"midnight-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:40:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid hexCode (Zod)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Red\",\n  \"hexCode\": \"not-a-color\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"hexCode\",\n      \"message\": \"Invalid hexCode format (expected #FFF or #FFFFFF)\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Bad Request - Duplicate Color",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Midnight Red\",\n  \"hexCode\": \"#FF0000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Duplicate value for name: \\\"Midnight Red\\\". Please use another value.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('colorId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Color (Partial Update)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/colors/{{colorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colors",
+                "{{colorId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Crimson Red\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success (Partial Name Update)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f1e444c4d5e6f7a8b9c444",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f1e444c4d5e6f7a8b9c444"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Crimson Red\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Crimson Red\",\n    \"slug\": \"crimson-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:45:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Empty Body (Zod)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f1e444c4d5e6f7a8b9c444",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f1e444c4d5e6f7a8b9c444"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"\",\n      \"message\": \"At least one field (name or hexCode) must be provided\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Crimson Red\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Color",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/colors/{{colorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colors",
+                "{{colorId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f1e444c4d5e6f7a8b9c444",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f1e444c4d5e6f7a8b9c444"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/colors/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "colors",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Products (CRUD)",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success (Category & Colors Populated)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products?page=1&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"title\": \"iPhone 16 Pro\",\n      \"slug\": \"iphone-16-pro\",\n      \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n      \"stock\": 25,\n      \"price\": 1199,\n      \"priceAfterDiscount\": 1099,\n      \"sold\": 12,\n      \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n      \"ratingsAvg\": 4.8,\n      \"ratingCount\": 42,\n      \"images\": [\n        \"https://example.com/images/iphone-1.jpg\",\n        \"https://example.com/images/iphone-2.jpg\"\n      ],\n      \"colors\": [\n        {\n          \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n          \"name\": \"Midnight Red\",\n          \"hexCode\": \"#FF0000\"\n        }\n      ],\n      \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"subcategory\": [\n        \"65f1b111c4d5e6f7a8b9c111\"\n      ],\n      \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n      \"updatedAt\": \"2026-11-28T11:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 12,\n    \"totalPages\": 3,\n    \"next\": 2\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 25,\n    \"price\": 1199,\n    \"priceAfterDiscount\": 1099,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      {\n        \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n        \"name\": \"Midnight Red\",\n        \"hexCode\": \"#FF0000\"\n      }\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": {\n      \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n      \"name\": \"Electronics\"\n    },\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"id\",\n      \"message\": \"Invalid product id format\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"iPhone 16 Pro\",\n  \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n  \"stock\": 25,\n  \"price\": 1199,\n  \"priceAfterDiscount\": 1099,\n  \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n  \"images\": [\n    \"https://example.com/images/iphone-1.jpg\"\n  ],\n  \"colors\": [\n    \"{{colorId}}\"\n  ],\n  \"ratingsAvg\": 4.8,\n  \"ratingCount\": 42,\n  \"sold\": 12,\n  \"brand\": \"{{brandId}}\",\n  \"category\": \"{{categoryId}}\",\n  \"subcategory\": [\n    \"{{subCategoryId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"iPhone 16 Pro\",\n  \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n  \"stock\": 25,\n  \"price\": 1199,\n  \"priceAfterDiscount\": 1099,\n  \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n  \"colors\": [\n    \"65f1e444c4d5e6f7a8b9c444\"\n  ],\n  \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n  \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n  \"subcategory\": [\n    \"65f1b111c4d5e6f7a8b9c111\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 25,\n    \"price\": 1199,\n    \"priceAfterDiscount\": 1099,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      \"65f1e444c4d5e6f7a8b9c444\"\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Zod Validation Errors (Discount & Duplicate Colors)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"A\",\n  \"description\": \"Short\",\n  \"stock\": -1,\n  \"price\": 500,\n  \"priceAfterDiscount\": 600,\n  \"imageCover\": \"\",\n  \"category\": \"65f19999c4d5e6f7a8b9c999\",\n  \"colors\": [\n    \"65f1e444c4d5e6f7a8b9c444\",\n    \"65f1e444c4d5e6f7a8b9c444\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"title\",\n      \"message\": \"Product name is too short (min 2 characters)\"\n    },\n    {\n      \"path\": \"description\",\n      \"message\": \"Product description is too short (min 10 characters)\"\n    },\n    {\n      \"path\": \"priceAfterDiscount\",\n      \"message\": \"Price after discount must be less than price\"\n    },\n    {\n      \"path\": \"category\",\n      \"message\": \"Category not found: 65f19999c4d5e6f7a8b9c999\"\n    },\n    {\n      \"path\": \"colors\",\n      \"message\": \"Duplicate color IDs are not allowed\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('productId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Product (Partial Update)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1149,\n  \"priceAfterDiscount\": 999,\n  \"stock\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 1149,\n  \"priceAfterDiscount\": 999,\n  \"stock\": 40\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 40,\n    \"price\": 1149,\n    \"priceAfterDiscount\": 999,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      \"65f1e444c4d5e6f7a8b9c444\"\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:10:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Discount >= Price (Zod)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 500,\n  \"priceAfterDiscount\": 550\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"priceAfterDiscount\",\n      \"message\": \"Price after discount must be less than price\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"stock\": 40\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Products - Filter, Search, Sort, Fields & Pagination",
+      "item": [
+        {
+          "name": "Filter by Category, Brand & Color",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?category={{categoryId}}&brand={{brandId}}&colors={{colorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "brand",
+                  "value": "{{brandId}}"
+                },
+                {
+                  "key": "colors",
+                  "value": "{{colorId}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Filtered Products",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products?category=65f1a2b3c4d5e6f7a8b9c0d1&brand=65f1c222c4d5e6f7a8b9c222&colors=65f1e444c4d5e6f7a8b9c444",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "65f1a2b3c4d5e6f7a8b9c0d1"
+                    },
+                    {
+                      "key": "brand",
+                      "value": "65f1c222c4d5e6f7a8b9c222"
+                    },
+                    {
+                      "key": "colors",
+                      "value": "65f1e444c4d5e6f7a8b9c444"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"title\": \"iPhone 16 Pro\",\n      \"slug\": \"iphone-16-pro\",\n      \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n      \"stock\": 25,\n      \"price\": 1199,\n      \"priceAfterDiscount\": 1099,\n      \"sold\": 12,\n      \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n      \"ratingsAvg\": 4.8,\n      \"ratingCount\": 42,\n      \"images\": [\n        \"https://example.com/images/iphone-1.jpg\",\n        \"https://example.com/images/iphone-2.jpg\"\n      ],\n      \"colors\": [\n        {\n          \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n          \"name\": \"Midnight Red\",\n          \"hexCode\": \"#FF0000\"\n        }\n      ],\n      \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"subcategory\": [\n        \"65f1b111c4d5e6f7a8b9c111\"\n      ],\n      \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n      \"updatedAt\": \"2026-11-28T11:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Filter by Price Range & Rating (gte / lte / gt)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?price[gte]=50&price[lte]=1500&ratingsAvg[gte]=4&stock[gt]=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "price[gte]",
+                  "value": "50"
+                },
+                {
+                  "key": "price[lte]",
+                  "value": "1500"
+                },
+                {
+                  "key": "ratingsAvg[gte]",
+                  "value": "4"
+                },
+                {
+                  "key": "stock[gt]",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Range Filtered",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products?price[gte]=50&price[lte]=1500&ratingsAvg[gte]=4",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "price[gte]",
+                      "value": "50"
+                    },
+                    {
+                      "key": "price[lte]",
+                      "value": "1500"
+                    },
+                    {
+                      "key": "ratingsAvg[gte]",
+                      "value": "4"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"title\": \"iPhone 16 Pro\",\n      \"slug\": \"iphone-16-pro\",\n      \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n      \"stock\": 25,\n      \"price\": 1199,\n      \"priceAfterDiscount\": 1099,\n      \"sold\": 12,\n      \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n      \"ratingsAvg\": 4.8,\n      \"ratingCount\": 42,\n      \"images\": [\n        \"https://example.com/images/iphone-1.jpg\",\n        \"https://example.com/images/iphone-2.jpg\"\n      ],\n      \"colors\": [\n        {\n          \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n          \"name\": \"Midnight Red\",\n          \"hexCode\": \"#FF0000\"\n        }\n      ],\n      \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"subcategory\": [\n        \"65f1b111c4d5e6f7a8b9c111\"\n      ],\n      \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n      \"updatedAt\": \"2026-11-28T11:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Combined Query (Filter + Search + Sort + Fields + Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?category={{categoryId}}&price[gte]=50&price[lte]=1500&keyword=pro&sort=-sold,price&fields=title,price,priceAfterDiscount,imageCover,ratingsAvg,sold&page=2&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "price[gte]",
+                  "value": "50"
+                },
+                {
+                  "key": "price[lte]",
+                  "value": "1500"
+                },
+                {
+                  "key": "keyword",
+                  "value": "pro"
+                },
+                {
+                  "key": "sort",
+                  "value": "-sold,price"
+                },
+                {
+                  "key": "fields",
+                  "value": "title,price,priceAfterDiscount,imageCover,ratingsAvg,sold"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Combined Query (Page 2)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products?category=65f1a2b3c4d5e6f7a8b9c0d1&keyword=pro&sort=-sold,price&page=2&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "65f1a2b3c4d5e6f7a8b9c0d1"
+                    },
+                    {
+                      "key": "keyword",
+                      "value": "pro"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "-sold,price"
+                    },
+                    {
+                      "key": "page",
+                      "value": "2"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 5,\n  \"data\": [\n    {\n      \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"title\": \"iPhone 16 Pro\",\n      \"price\": 1199,\n      \"priceAfterDiscount\": 1099,\n      \"sold\": 12,\n      \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n      \"ratingsAvg\": 4.8\n    }\n  ],\n  \"pagination\": {\n    \"page\": 2,\n    \"per_page\": 5,\n    \"total\": 14,\n    \"totalPages\": 3,\n    \"next\": 3,\n    \"prev\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Error Scenarios",
+      "item": [
+        {
+          "name": "Unknown Route (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unknown-endpoint",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unknown-endpoint"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Unknown URL",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/unknown-endpoint",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "unknown-endpoint"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Can't find this URL: /api/v1/unknown-endpoint\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

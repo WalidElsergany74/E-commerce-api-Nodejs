@@ -1,6 +1,19 @@
 {
-  "extends": ["airbnb", "prettier", "plugin:node/recommended"],
-  "plugins": ["prettier"],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module"
+  },
+  "plugins": ["@typescript-eslint", "prettier"],
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
+  "env": {
+    "node": true,
+    "es2022": true
+  },
   "rules": {
     "prettier/prettier": [
       "error",
@@ -8,23 +21,15 @@
         "endOfLine": "auto"
       }
     ],
-    "spaced-comment": "off",
     "no-console": "off",
-    "consistent-return": "off",
-    "func-names": "off",
-    "object-shorthand": "off",
     "no-process-exit": "off",
-    "no-param-reassign": "off",
-    "no-return-await": "off",
     "no-underscore-dangle": "off",
-    "class-methods-use-this": "off",
-    "prefer-destructuring": ["error", { "object": true, "array": false }],
-    "no-unused-vars": ["warn", { "argsIgnorePattern": "req|res|next|val" }],
-    "node/no-unsupported-features/es-syntax": "off"
-  },
-  "settings": {
-    "react": {
-      "version": "latest"
-    }
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_|^req$|^res$|^next$"
+      }
+    ]
   }
 }

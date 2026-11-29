@@ -1,0 +1,32 @@
+import mongoose, { Schema, type Document } from 'mongoose';
+
+export interface IBrand extends Document {
+  name: string;
+  slug?: string;
+  image?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const brandSchema = new Schema<IBrand>(
+  {
+    name: {
+      type: String,
+      required: [true, 'Brand name is required'],
+      unique: true,
+      trim: true,
+      minlength: [3, 'Too short name'],
+      maxlength: [32, 'Too long brand name']
+    },
+    slug: {
+      type: String,
+      lowercase: true
+    },
+    image: String
+  },
+  { timestamps: true }
+);
+
+const BrandModel = mongoose.model<IBrand>('Brand', brandSchema);
+
+export default BrandModel;
