@@ -1,5 +1,64 @@
 import ProductModel from '../models/productModel';
+import { NextFunction, Request, Response } from 'express';
+import sharp from 'sharp';
+import { v4 as uuidv4 } from 'uuid';
+import { uploadMixOfImages } from '../middlewares/uploadSingleImageMiddleware';
 import * as factory from './handlersFactory';
+
+export const uploadProductImages = uploadMixOfImages([
+  {
+    name: 'imageCover',
+    maxCount: 1
+  },
+  {
+    name: 'images',
+    maxCount: 5
+  }
+]);
+
+export const resizeProductImages = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.files) return next();
+
+  const files = req.files as {
+    imageCover?: Express.Multer.File[];
+    images?: Express.Multer.File[];
+  };
+
+  // 1. processing image cover
+  if (files.imageCover) {
+    const imageCoverFilename = `product-${uuidv4()}-${Date.now()}-cover.jpeg`;
+    await sharp(files.imageCover[0].buffer)
+      .resize(2000, 1400)
+      .toFormat('jpeg')
+      .jpeg({ quality: 95 })
+      .toFile(`src/uploads/products/${imageCoverFilename}`);
+    // Save image into db
+    req.body.imageCover = imageCoverFilename;
+  }
+
+  // 2. processing images of products
+  if (files.images) {
+    req.body.images = [];
+    await Promise.all(
+      files.images.map(async (img, index) => {
+        const imageName = `product-${uuidv4()}-${Date.now()}-${index + 1}.jpeg`;
+        await sharp(img.buffer)
+          .resize(2000, 1400)
+          .toFormat('jpeg')
+          .jpeg({ quality: 95 })
+          .toFile(`src/uploads/products/${imageName}`);
+        // Save image into db
+        req.body.images.push(imageName);
+      })
+    );
+  }
+
+  next();
+};
 
 const productPopulateOpt = [
   { path: 'category', select: 'name' },

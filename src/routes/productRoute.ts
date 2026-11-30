@@ -13,12 +13,22 @@ const router = Router();
 router
   .route('/')
   .get(productController.getProducts)
-  .post(validate(createProductSchema), productController.createProduct);
+  .post(
+    productController.uploadProductImages,
+    productController.resizeProductImages,
+    validate(createProductSchema),
+    productController.createProduct
+  );
 
 router
   .route('/:id')
   .get(validate(getProductSchema), productController.getSingleProduct)
-  .put(validate(updateProductSchema), productController.updateProduct)
+  .put(
+    productController.uploadProductImages,
+    productController.resizeProductImages,
+    validate(updateProductSchema),
+    productController.updateProduct
+  )
   .delete(validate(deleteProductSchema), productController.deleteProduct);
 
 export default router;

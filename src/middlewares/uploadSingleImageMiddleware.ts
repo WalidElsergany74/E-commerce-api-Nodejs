@@ -1,7 +1,8 @@
 import multer from 'multer';
 import AppError from '../utils/appError';
 import { Request } from 'express';
-export const uploadSingleImage = (fieldname: string) => {
+
+const multerOptions = () => {
   //  DiskStorage engine
   // const multerStorage = multer.diskStorage({
   //   destination(req, file, callback) {
@@ -26,5 +27,12 @@ export const uploadSingleImage = (fieldname: string) => {
   };
   const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
 
-  return upload.single(fieldname);
+  return upload;
+};
+export const uploadSingleImage = (fieldname: string) => {
+  return multerOptions().single(fieldname);
+};
+
+export const uploadMixOfImages = (arrayOfFields: multer.Field[]) => {
+  return multerOptions().fields(arrayOfFields);
 };

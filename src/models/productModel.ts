@@ -110,7 +110,28 @@ const productSchema = new Schema<IProduct>(
   },
   { timestamps: true }
 );
+const setImageURL = (doc: IProduct) => {
+  if (doc.imageCover) {
+    const imageUrl = `${process.env.BASE_URL}/products/${doc.imageCover}`;
+    doc.imageCover = imageUrl;
+  }
+  if (doc.images) {
+    const imagesList: string[] = [];
+    doc.images.forEach((image) => {
+      const imageUrl = `${process.env.BASE_URL}/products/${image}`;
+      imagesList.push(imageUrl);
+    });
+    doc.images = imagesList;
+  }
+};
 
+productSchema.post('init', (doc: IProduct) => {
+  setImageURL(doc);
+});
+
+productSchema.post('save', (doc: IProduct) => {
+  setImageURL(doc);
+});
 const ProductModel = mongoose.model<IProduct>('Product', productSchema);
 
 export default ProductModel;
