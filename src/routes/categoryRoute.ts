@@ -14,14 +14,24 @@ const router = Router();
 router
   .route('/')
   .get(categoryController.getCategories)
-  .post(validate(createCategorySchema), categoryController.createCategory);
+  .post(
+    categoryController.uploadCategoryImage,
+    categoryController.resizeImage,
+    validate(createCategorySchema),
+    categoryController.createCategory
+  );
 
 router.use('/:categoryId/subcategories', subCategoryRouter);
 
 router
   .route('/:id')
   .get(validate(getCategorySchema), categoryController.getSingleCategory)
-  .put(validate(updateCategorySchema), categoryController.updateCategory)
+  .put(
+    categoryController.uploadCategoryImage,
+    categoryController.resizeImage,
+    validate(updateCategorySchema),
+    categoryController.updateCategory
+  )
   .delete(validate(deleteCategorySchema), categoryController.deleteCategory);
 
 export default router;

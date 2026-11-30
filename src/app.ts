@@ -9,9 +9,10 @@ import subcategoryRoute from './routes/subCategoryRoutes';
 import brandRoute from './routes/brandRoute';
 import colorRoute from './routes/colorRoute';
 import productRoute from './routes/productRoute';
+import sizeRoute from './routes/sizeRoute';
 import AppError from './utils/appError';
 import globalError from './middlewares/globalError';
-
+import path from 'path';
 const app = express();
 
 // Parse nested query strings like ?price[gte]=100 in Express 5
@@ -34,6 +35,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 // Body parser
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'uploads')));
 
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
@@ -44,6 +46,7 @@ app.use('/api/v1/categories', categoryRoute);
 app.use('/api/v1/subcategories', subcategoryRoute);
 app.use('/api/v1/brands', brandRoute);
 app.use('/api/v1/colors', colorRoute);
+app.use('/api/v1/sizes', sizeRoute);
 app.use('/api/v1/products', productRoute);
 
 // Unknown Routes -> 404

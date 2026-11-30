@@ -1,5 +1,30 @@
+import { NextFunction, Request, Response } from 'express';
+import sharp from 'sharp';
+import { v4 as uuidv4 } from 'uuid';
 import BrandModel from '../models/brandModel';
+import { uploadSingleImage } from '../middlewares/uploadSingleImageMiddleware';
 import * as factory from './handlersFactory';
+
+// Upload and Store image
+export const uploadBrandImage = uploadSingleImage('image');
+
+// Processing Image
+export const resizeImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const filename = `brand-${uuidv4()}-${Date.now()}.jpeg`;
+  if (!req.file) return next();
+  await sharp(req.file.buffer)
+    .resize(600, 600)
+    .toFormat('jpeg')
+    .jpeg({ quality: 95 })
+    .toFile(`src/uploads/brands/${filename}`);
+  // Save image into db
+  req.body.image = filename;
+  next();
+};
 
 // @desc   Get all brands
 // @route  GET /api/v1/brands

@@ -26,6 +26,20 @@ const categorySchema = new Schema<ICategory>(
   },
   { timestamps: true }
 );
+const setImageURL = (doc: ICategory) => {
+  if (doc.image) {
+    const imageUrl = `${process.env.BASE_URL}/categories/${doc.image}`;
+    doc.image = imageUrl;
+  }
+};
+
+categorySchema.post('init', (doc: ICategory) => {
+  setImageURL(doc);
+});
+
+categorySchema.post('save', (doc: ICategory) => {
+  setImageURL(doc);
+});
 
 const CategoryModel = mongoose.model<ICategory>('Category', categorySchema);
 
