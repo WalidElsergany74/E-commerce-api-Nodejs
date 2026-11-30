@@ -13,12 +13,22 @@ const router = Router();
 router
   .route('/')
   .get(brandController.getBrands)
-  .post(validate(createBrandSchema), brandController.createBrand);
+  .post(
+    brandController.uploadBrandImage,
+    brandController.resizeImage,
+    validate(createBrandSchema),
+    brandController.createBrand
+  );
 
 router
   .route('/:id')
   .get(validate(getBrandSchema), brandController.getSingleBrand)
-  .put(validate(updateBrandSchema), brandController.updateBrand)
+  .put(
+    brandController.uploadBrandImage,
+    brandController.resizeImage,
+    validate(updateBrandSchema),
+    brandController.updateBrand
+  )
   .delete(validate(deleteBrandSchema), brandController.deleteBrand);
 
 export default router;

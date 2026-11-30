@@ -3,7 +3,8 @@ import * as factory from './handlersFactory';
 
 const productPopulateOpt = [
   { path: 'category', select: 'name' },
-  { path: 'colors', select: 'name hexCode' }
+  { path: 'colors', select: 'name hexCode' },
+  { path: 'sizes', select: 'name' }
 ];
 
 // @desc   Get all products

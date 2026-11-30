@@ -27,6 +27,21 @@ const brandSchema = new Schema<IBrand>(
   { timestamps: true }
 );
 
+const setImageURL = (doc: IBrand) => {
+  if (doc.image) {
+    const imageUrl = `${process.env.BASE_URL}/brands/${doc.image}`;
+    doc.image = imageUrl;
+  }
+};
+
+brandSchema.post('init', (doc: IBrand) => {
+  setImageURL(doc);
+});
+
+brandSchema.post('save', (doc: IBrand) => {
+  setImageURL(doc);
+});
+
 const BrandModel = mongoose.model<IBrand>('Brand', brandSchema);
 
 export default BrandModel;

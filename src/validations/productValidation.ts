@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import CategoryModel from '../models/categoryModel';
 import SubCategoryModel from '../models/subCategoryModel';
 import ColorModel from '../models/colorModel';
+import SizeModel from '../models/sizeModel';
 import ProductModel from '../models/productModel';
 import { idParamSchema, mongoIdSchema } from './commonSchemas';
 
@@ -33,6 +34,9 @@ const productFields = z.object({
   ratingCount: z.number().int().min(0).optional(),
   images: z.array(z.string().trim().min(1)).optional(),
   colors: z.array(mongoIdSchema('color')).optional(),
+  sizes: z
+    .array(mongoIdSchema('size'))
+    .min(1, 'Product must have at least one size'),
   brand: mongoIdSchema('brand').optional(),
   category: mongoIdSchema('category'),
   subcategory: z.array(mongoIdSchema('subcategory')).optional()
@@ -138,6 +142,31 @@ const checkProductDBRules = async (
           code: 'custom',
           path: ['body', 'colors'],
           message: 'One or more colors are invalid or do not exist'
+        });
+      }
+    }
+  }
+
+  // 5) التأكد إن الـ sizes مفيهاش تكرار وكلها موجودة في جدول Size
+  if (body.sizes && body.sizes.length > 0) {
+    const hasDuplicates = new Set(body.sizes).size !== body.sizes.length;
+
+    if (hasDuplicates) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body', 'sizes'],
+        message: 'Duplicate size IDs are not allowed'
+      });
+    } else {
+      const foundSizes = await SizeModel.find({
+        _id: { $in: body.sizes }
+      }).select('_id');
+
+      if (foundSizes.length !== body.sizes.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['body', 'sizes'],
+          message: 'One or more sizes are invalid or do not exist'
         });
       }
     }

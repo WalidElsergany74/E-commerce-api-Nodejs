@@ -13,6 +13,7 @@ export interface IProduct extends Document {
   ratingCount: number;
   images: string[];
   colors: Types.ObjectId[];
+  sizes: Types.ObjectId[];
   brand?: Types.ObjectId;
   category: Types.ObjectId;
   subcategory: Types.ObjectId[];
@@ -91,7 +92,21 @@ const productSchema = new Schema<IProduct>(
         type: Schema.Types.ObjectId,
         ref: 'subCategory'
       }
-    ]
+    ],
+    sizes: {
+      type: [
+        {
+          type: Schema.Types.ObjectId,
+          ref: 'Size'
+        }
+      ],
+      required: [true, 'Product must have at least one size'],
+      validate: {
+        validator: (val: Types.ObjectId[]) =>
+          Array.isArray(val) && val.length > 0,
+        message: 'Product must have at least one size'
+      }
+    }
   },
   { timestamps: true }
 );
