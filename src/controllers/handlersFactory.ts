@@ -5,7 +5,7 @@ import AppError from '../utils/appError';
 import APIFeatures from '../utils/apiFeatures';
 
 // Helper بسيط لتوليد الـ slug لو فيه title أو name (البيانات متحققة مسبقاً عبر Zod)
-const addSlug = (body: Record<string, any>): any => {
+export const addSlug = (body: Record<string, any>): any => {
   const data = { ...body };
   if (data.title) {
     data.slug = slugify(data.title, { lower: true });
@@ -33,12 +33,10 @@ export const updateOne = <DocType>(model: Model<DocType>) => {
     const { id } = req.params;
     const body = addSlug(req.body);
 
-    const document = await model
-      .findByIdAndUpdate(id, body, {
-        new: true,
-        runValidators: true
-      })
-      .lean();
+    const document = await model.findByIdAndUpdate(id, body, {
+      new: true,
+      runValidators: true
+    });
 
     if (!document) {
       throw new AppError(`No document for this id ${id}`, 404);
@@ -75,7 +73,7 @@ export const getOne = <DocType>(
       query = query.populate(populateOpt);
     }
 
-    const document = await query.lean();
+    const document = await query;
 
     if (!document) {
       throw new AppError(`No document for this id ${id}`, 404);
@@ -113,10 +111,10 @@ export const getAll = <DocType>(
       apiFeature.mongooseQuery = apiFeature.mongooseQuery.populate(populateOpt);
     }
 
-    // تشغيل العدّ وجلب البيانات بالتوازي (Parallel) + lean() لتقليل وقت الـ Request للنص
+    // تشغيل العدّ وجلب البيانات بالتوازي (Parallel) لتقليل وقت الـ Request للنص
     const [total, documents] = await Promise.all([
       model.countDocuments(finalFilter),
-      apiFeature.mongooseQuery.lean()
+      apiFeature.mongooseQuery
     ]);
 
     res.status(200).json({

@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from 'mongoose';
+import bcrypt from 'bcryptjs';
 
 export interface IUser extends Document {
   name: string;
@@ -60,7 +61,7 @@ const userSchema = new Schema<IUser>(
 );
 
 const setImageURL = (doc: IUser) => {
-  if (doc.profileImage) {
+  if (doc.profileImage && !doc.profileImage.startsWith('http')) {
     const imageUrl = `${process.env.BASE_URL}/users/${doc.profileImage}`;
     doc.profileImage = imageUrl;
   }
@@ -74,6 +75,10 @@ userSchema.post('save', (doc: IUser) => {
   setImageURL(doc);
 });
 
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 12);
+});
 const UserModel = mongoose.model<IUser>('User', userSchema);
 
 export default UserModel;

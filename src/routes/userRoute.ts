@@ -10,6 +10,7 @@ import {
 
 const router = Router();
 
+router.put('/changepassword/:id', userController.changePassword);
 router
   .route('/')
   .get(userController.getUsers)
