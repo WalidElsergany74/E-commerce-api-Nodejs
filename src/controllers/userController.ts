@@ -75,7 +75,7 @@ export const updateUser = async (req: Request, res: Response) => {
 };
 
 // @desc Change password single user
-// @route PUT /api/v1/users/cahngepassword/:id
+// @route PUT /api/v1/users/changepassword/:id
 // @access private
 
 export const changePassword = async (req: Request, res: Response) => {
