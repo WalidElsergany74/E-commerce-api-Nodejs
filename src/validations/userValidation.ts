@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { idParamSchema, mongoIdSchema } from './commonSchemas';
+import { idParamSchema, mongoIdSchema, phoneSchema } from './commonSchemas';
+import UserModel from '../models/userModel';
+import bcrypt from 'bcryptjs';
 
 const userBaseSchema = z.object({
   name: z
@@ -7,12 +9,8 @@ const userBaseSchema = z.object({
     .trim()
     .min(3, 'Name must be 3 characters at least')
     .max(30, 'Name must be equal or less than 30 characters'),
-  email: z.string().trim().email('Invalid email address'),
-  phone: z
-    .string()
-    .trim()
-    .min(8, 'Invalid phone number')
-    .max(20, 'Invalid phone number'),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
+  phone: phoneSchema,
   profileImage: z
     .string()
     .trim()
@@ -31,21 +29,115 @@ const createUserBodySchema = userBaseSchema
     path: ['passwordConfirmation']
   });
 
+const changeUserPasswordBodySchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    password: z.string().min(8, 'Password must be 8 characters at least'),
+    passwordConfirmation: z.string().min(1, 'Password confirmation is required')
+  })
+  .refine((data) => data.password === data.passwordConfirmation, {
+    message: "Passwords don't match",
+    path: ['passwordConfirmation']
+  });
+
+const checkUniqueEmail = async (
+  email: string,
+  ctx: z.RefinementCtx,
+  excludeUserId?: string
+) => {
+  const filter = excludeUserId
+    ? { email, _id: { $ne: excludeUserId } }
+    : { email };
+
+  const emailExists = await UserModel.exists(filter);
+  if (emailExists) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['body', 'email'],
+      message: 'Email already in use'
+    });
+  }
+};
+
+const checkUniquePhone = async (
+  phone: string,
+  ctx: z.RefinementCtx,
+  excludeUserId?: string
+) => {
+  const filter = excludeUserId
+    ? { phone, _id: { $ne: excludeUserId } }
+    : { phone };
+
+  const phoneExists = await UserModel.exists(filter);
+  if (phoneExists) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['body', 'phone'],
+      message: 'Phone already in use'
+    });
+  }
+};
+
+export const changeUserPasswordSchema = z
+  .object({
+    params: z.object({
+      id: mongoIdSchema('user')
+    }),
+    body: changeUserPasswordBodySchema
+  })
+  .superRefine(async ({ params, body }, ctx) => {
+    const user = await UserModel.findById(params.id).select('+password');
+    if (!user) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['params', 'id'],
+        message: `No user found for this id: ${params.id}`
+      });
+      return;
+    }
+
+    const isCorrectPassword = await bcrypt.compare(
+      body.currentPassword,
+      user.password
+    );
+    if (!isCorrectPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body', 'currentPassword'],
+        message: 'Incorrect current password'
+      });
+    }
+  });
+
 export const getUserSchema = idParamSchema('user');
 
 export const deleteUserSchema = idParamSchema('user');
 
-export const createUserSchema = z.object({
-  body: createUserBodySchema
-});
+export const createUserSchema = z
+  .object({
+    body: createUserBodySchema
+  })
+  .superRefine(async ({ body }, ctx) => {
+    await checkUniqueEmail(body.email, ctx);
+    await checkUniquePhone(body.phone, ctx);
+  });
 
-export const updateUserSchema = z.object({
-  params: z.object({
-    id: mongoIdSchema('user')
-  }),
-  body: userBaseSchema
-    .partial()
-    .refine((data) => Object.keys(data).length > 0, {
-      message: 'At least one field must be provided for update'
-    })
-});
+export const updateUserSchema = z
+  .object({
+    params: z.object({
+      id: mongoIdSchema('user')
+    }),
+    body: userBaseSchema
+      .partial()
+      .refine((data) => Object.keys(data).length > 0, {
+        message: 'At least one field must be provided for update'
+      })
+  })
+  .superRefine(async ({ params, body }, ctx) => {
+    if (body.email) {
+      await checkUniqueEmail(body.email, ctx, params.id);
+    }
+    if (body.phone) {
+      await checkUniquePhone(body.phone, ctx, params.id);
+    }
+  });

@@ -11,6 +11,7 @@ import colorRoute from './routes/colorRoute';
 import productRoute from './routes/productRoute';
 import sizeRoute from './routes/sizeRoute';
 import userRoute from './routes/userRoute';
+import authRoutes from './routes/authRoutes';
 import AppError from './utils/appError';
 import globalError from './middlewares/globalError';
 import path from 'path';
@@ -50,6 +51,7 @@ app.use('/api/v1/colors', colorRoute);
 app.use('/api/v1/sizes', sizeRoute);
 app.use('/api/v1/products', productRoute);
 app.use('/api/v1/users', userRoute);
+app.use('/api/v1/auth', authRoutes);
 
 // Unknown Routes -> 404
 app.use((req: Request, _res: Response, next: NextFunction) => {

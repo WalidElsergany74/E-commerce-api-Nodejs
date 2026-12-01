@@ -2,6 +2,7 @@ import { Router } from 'express';
 import validate from '../middlewares/validateMiddleware';
 import * as userController from '../controllers/userController';
 import {
+  changeUserPasswordSchema,
   createUserSchema,
   deleteUserSchema,
   getUserSchema,
@@ -10,7 +11,11 @@ import {
 
 const router = Router();
 
-router.put('/changepassword/:id', userController.changePassword);
+router.put(
+  '/changepassword/:id',
+  validate(changeUserPasswordSchema),
+  userController.changePassword
+);
 router
   .route('/')
   .get(userController.getUsers)

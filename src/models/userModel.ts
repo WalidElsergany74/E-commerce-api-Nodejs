@@ -37,7 +37,8 @@ const userSchema = new Schema<IUser>(
     phone: {
       type: String,
       trim: true,
-      required: [true, 'Phone is required']
+      required: [true, 'Phone is required'],
+      unique: true
     },
     profileImage: {
       type: String
@@ -45,7 +46,8 @@ const userSchema = new Schema<IUser>(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: [8, 'Password must be 8 characters at least']
+      minlength: [8, 'Password must be 8 characters at least'],
+      select: false
     },
     role: {
       type: String,
