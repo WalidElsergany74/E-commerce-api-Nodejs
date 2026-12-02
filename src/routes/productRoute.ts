@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as authController from '../controllers/authController';
 import * as productController from '../controllers/productController';
 import validate from '../middlewares/validateMiddleware';
 import {
@@ -14,6 +15,8 @@ router
   .route('/')
   .get(productController.getProducts)
   .post(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     productController.uploadProductImages,
     productController.resizeProductImages,
     validate(createProductSchema),
@@ -24,11 +27,18 @@ router
   .route('/:id')
   .get(validate(getProductSchema), productController.getSingleProduct)
   .put(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     productController.uploadProductImages,
     productController.resizeProductImages,
     validate(updateProductSchema),
     productController.updateProduct
   )
-  .delete(validate(deleteProductSchema), productController.deleteProduct);
+  .delete(
+    authController.protect,
+    authController.allowedTo('admin'),
+    validate(deleteProductSchema),
+    productController.deleteProduct
+  );
 
 export default router;

@@ -8,10 +8,11 @@ export interface IUser extends Document {
   phone: string;
   profileImage?: string;
   password: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'manager' | 'admin';
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
+  changePasswordAt?: Date;
 }
 
 const userSchema = new Schema<IUser>(
@@ -51,12 +52,15 @@ const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ['user', 'admin'],
+      enum: ['user', 'manager', 'admin'],
       default: 'user'
     },
     active: {
       type: Boolean,
       default: true
+    },
+    changePasswordAt: {
+      type: Date
     }
   },
   { timestamps: true }

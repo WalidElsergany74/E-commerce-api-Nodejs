@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import validate from '../middlewares/validateMiddleware';
+import * as authController from '../controllers/authController';
 import * as userController from '../controllers/userController';
 import {
   changeUserPasswordSchema,
@@ -11,15 +12,23 @@ import {
 
 const router = Router();
 
+router.use(authController.protect);
+
+// جميع راوتات اليوزرز تتطلب تسجيل دخول
+router.use(authController.protect);
+
 router.put(
   '/changepassword/:id',
+  authController.allowedTo('admin'),
   validate(changeUserPasswordSchema),
   userController.changePassword
 );
+
 router
   .route('/')
-  .get(userController.getUsers)
+  .get(authController.allowedTo('admin', 'manager'), userController.getUsers)
   .post(
+    authController.allowedTo('admin'),
     userController.uploadUserImage,
     userController.resizeImage,
     validate(createUserSchema),
@@ -28,13 +37,22 @@ router
 
 router
   .route('/:id')
-  .get(validate(getUserSchema), userController.getSingleUser)
+  .get(
+    authController.allowedTo('admin', 'manager'),
+    validate(getUserSchema),
+    userController.getSingleUser
+  )
   .put(
+    authController.allowedTo('admin'),
     userController.uploadUserImage,
     userController.resizeImage,
     validate(updateUserSchema),
     userController.updateUser
   )
-  .delete(validate(deleteUserSchema), userController.deleteUser);
+  .delete(
+    authController.allowedTo('admin'),
+    validate(deleteUserSchema),
+    userController.deleteUser
+  );
 
 export default router;

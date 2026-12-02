@@ -83,7 +83,8 @@ export const changePassword = async (req: Request, res: Response) => {
   const document = await UserModel.findByIdAndUpdate(
     id,
     {
-      password: await bcrypt.hash(req.body.password, 12)
+      password: await bcrypt.hash(req.body.password, 12),
+      changePasswordAt: Date.now()
     },
     {
       new: true,
