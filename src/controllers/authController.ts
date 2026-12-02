@@ -5,6 +5,7 @@ import slugify from 'slugify';
 import bcrypt from 'bcryptjs';
 import UserModel, { type IUser } from '../models/userModel';
 import AppError from '../utils/appError';
+import crypto from 'crypto';
 
 // Function to create token reusable
 const createToken = (payload: Types.ObjectId | string) =>
@@ -132,4 +133,34 @@ export const allowedTo = (...roles: IUser['role'][]) => {
     }
     next();
   };
+};
+
+// @desc forgot password
+// POST /api/v1/forgotPassword
+// access public
+export const forgotPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // 1. Get user from db with email
+  const user = await UserModel.findOne({ email: req.body.email });
+  if (!user) {
+    return next(
+      new AppError(`User not found fo this email: ${req.body.email}`, 400)
+    );
+  }
+  // 2. Generate 6-digit random code, hash it with Node crypto, and save to DB
+  const resetCode = crypto.randomInt(100000, 1000000).toString();
+  const hashedResetCode = crypto
+    .createHash('sha256')
+    .update(resetCode)
+    .digest('hex');
+
+  user.PasswordResetToken = hashedResetCode;
+  user.PasswordResetTokenExpire = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+  user.PasswordResetTokenVerify = false;
+  await user.save();
+
+  // 3. Send the plain `resetCode` to user's email
 };

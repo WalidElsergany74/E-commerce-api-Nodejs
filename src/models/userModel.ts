@@ -13,6 +13,9 @@ export interface IUser extends Document {
   createdAt: Date;
   updatedAt: Date;
   changePasswordAt?: Date;
+  PasswordResetToken?: string;
+  PasswordResetTokenExpire?: Date;
+  PasswordResetTokenVerify?: boolean;
 }
 
 const userSchema = new Schema<IUser>(
@@ -61,6 +64,15 @@ const userSchema = new Schema<IUser>(
     },
     changePasswordAt: {
       type: Date
+    },
+    PasswordResetToken: {
+      type: String
+    },
+    PasswordResetTokenExpire: {
+      type: Date
+    },
+    PasswordResetTokenVerify: {
+      type: Boolean
     }
   },
   { timestamps: true }
