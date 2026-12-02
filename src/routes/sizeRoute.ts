@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as authController from '../controllers/authController';
 import * as sizeController from '../controllers/sizeController';
 import {
   createSizeSchema,
@@ -13,12 +14,27 @@ const router = Router();
 router
   .route('/')
   .get(sizeController.getSizes)
-  .post(validate(createSizeSchema), sizeController.createSize);
+  .post(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
+    validate(createSizeSchema),
+    sizeController.createSize
+  );
 
 router
   .route('/:id')
   .get(validate(getSizeSchema), sizeController.getSingleSize)
-  .put(validate(updateSizeSchema), sizeController.updateSize)
-  .delete(validate(deleteSizeSchema), sizeController.deleteSize);
+  .put(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
+    validate(updateSizeSchema),
+    sizeController.updateSize
+  )
+  .delete(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
+    validate(deleteSizeSchema),
+    sizeController.deleteSize
+  );
 
 export default router;

@@ -13,6 +13,30 @@ const handleDuplicateFieldsDB = (err: any) => {
     400
   );
 };
+// Handle send errors in development
+const sendErrorDev = (error: any, res: Response) => {
+  res.status(error.statusCode).json({
+    status: error.status,
+    error,
+    message: error.message,
+    stack: error.stack
+  });
+};
+// Handle send errors in production
+const sendErrorProduction = (error: any, res: Response) => {
+  res.status(error.statusCode).json({
+    status: error.status,
+    message: error.message
+  });
+};
+
+// Handle Error signature of jwt
+const handleJwtValidSignature = () =>
+  new AppError('Invalid token. Please log in again!', 401);
+
+// Handle expired jwt
+const handleJwtExpired = () =>
+  new AppError('Your token has expired. Please log in again!', 401);
 
 const globalError = (
   err: any,
@@ -38,22 +62,16 @@ const globalError = (
   // 2) أخطاء MongoDB (CastError & Duplicate 11000) -> 400
   if (error.name === 'CastError') error = handleCastErrorDB(error);
   if (error.code === 11000) error = handleDuplicateFieldsDB(error);
+  if (error.name === 'JsonWebTokenError') error = handleJwtValidSignature();
+  if (error.name === 'TokenExpiredError') error = handleJwtExpired();
 
   error.statusCode = error.statusCode || 500;
   error.status = error.status || 'error';
 
   if (process.env.NODE_ENV === 'development') {
-    res.status(error.statusCode).json({
-      status: error.status,
-      error,
-      message: error.message,
-      stack: error.stack
-    });
+    sendErrorDev(error, res);
   } else {
-    res.status(error.statusCode).json({
-      status: error.status,
-      message: error.message
-    });
+    sendErrorProduction(error, res);
   }
 };
 

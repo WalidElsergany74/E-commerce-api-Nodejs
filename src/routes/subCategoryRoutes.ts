@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as authController from '../controllers/authController';
 import * as subCategoryController from '../controllers/subCategoryController';
 import validate from '../middlewares/validateMiddleware';
 import {
@@ -17,6 +18,8 @@ router
     subCategoryController.getSubCategories
   )
   .post(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     subCategoryController.setBodyCategoryToReqBody,
     validate(createSubCategorySchema),
     subCategoryController.createSubCategory
@@ -29,11 +32,15 @@ router
     subCategoryController.getSingleSubCategory
   )
   .put(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     subCategoryController.setBodyCategoryToReqBody,
     validate(updateSubCategorySchema),
     subCategoryController.updateSubCategory
   )
   .delete(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     validate(deleteSubCategorySchema),
     subCategoryController.deleteSubCategory
   );

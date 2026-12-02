@@ -8,6 +8,7 @@ import {
   updateCategorySchema
 } from '../validations/categoryValidation';
 import subCategoryRouter from './subCategoryRoutes';
+import * as authController from '../controllers/authController';
 
 const router = Router();
 
@@ -15,6 +16,8 @@ router
   .route('/')
   .get(categoryController.getCategories)
   .post(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     categoryController.uploadCategoryImage,
     categoryController.resizeImage,
     validate(createCategorySchema),
@@ -27,11 +30,18 @@ router
   .route('/:id')
   .get(validate(getCategorySchema), categoryController.getSingleCategory)
   .put(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
     categoryController.uploadCategoryImage,
     categoryController.resizeImage,
     validate(updateCategorySchema),
     categoryController.updateCategory
   )
-  .delete(validate(deleteCategorySchema), categoryController.deleteCategory);
+  .delete(
+    authController.protect,
+    authController.allowedTo('admin', 'manager'),
+    validate(deleteCategorySchema),
+    categoryController.deleteCategory
+  );
 
 export default router;

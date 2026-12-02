@@ -47,3 +47,10 @@ export const signUpSchema = z
       });
     }
   });
+
+export const loginSchema = z.object({
+  body: z.object({
+    email: z.string().trim().toLowerCase().email('Invalid email address'),
+    password: z.string().min(8, 'Password must be 8 characters at least')
+  })
+});

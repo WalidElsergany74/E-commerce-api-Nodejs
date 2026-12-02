@@ -1,8 +1,20 @@
-import { Request, Response } from 'express';
-import UserModel from '../models/userModel';
+import { NextFunction, Request, Response } from 'express';
+import { type Types } from 'mongoose';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import slugify from 'slugify';
+import bcrypt from 'bcryptjs';
+import UserModel, { type IUser } from '../models/userModel';
+import AppError from '../utils/appError';
 
+// Function to create token reusable
+const createToken = (payload: Types.ObjectId | string) =>
+  jwt.sign({ userId: payload }, process.env.JWT_SECRECT_KEY as string, {
+    expiresIn: process.env.JWT_EXPIRE_IN as SignOptions['expiresIn']
+  });
+
+// @desc   Get Signup
+// @route  GET /api/v1/auth/signup
+// @access public
 export const signUp = async (req: Request, res: Response) => {
   // 1. Create User in db with payload data
   const newUser = await UserModel.create({
@@ -11,19 +23,113 @@ export const signUp = async (req: Request, res: Response) => {
     password: req.body.password,
     phone: req.body.phone,
     profileImage: req.body.profileImage,
-    slug: slugify(req.body.name)
+    slug: slugify(req.body.name, { lower: true })
   });
   // 2. make a new token with jwt
-  const token = jwt.sign(
-    { userId: newUser._id },
-    process.env.JWT_SECRECT_KEY as string,
-    {
-      expiresIn: process.env.JWT_EXPIRE_IN as SignOptions['expiresIn']
-    }
-  );
+  const token = createToken(newUser._id);
   // 3. Send response with token
   res.status(201).json({
     data: newUser,
     token
   });
+};
+
+// @desc   Get Login
+// @route  GET /api/v1/auth/login
+// @access public
+export const login = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // 1. check if user exists & password is correct
+  const user = await UserModel.findOne({ email: req.body.email }).select(
+    '+password'
+  );
+
+  if (!user || !(await bcrypt.compare(req.body.password, user.password))) {
+    return next(new AppError('Email or password is incorrect', 401));
+  }
+
+  // 2. create token
+  const token = createToken(user._id);
+  // 3. send token
+  res.status(200).json({
+    data: user,
+    token
+  });
+};
+
+// @desc   Protect token
+// Protect token
+export const protect = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // 1. check if token exist , if exist
+  let token;
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
+    token = req.headers.authorization.split(' ')[1];
+  }
+  if (!token) {
+    return next(
+      new AppError(
+        'You are not login, please login to get access this route',
+        401
+      )
+    );
+  }
+  // 2. Verify token (no change happens, expired token)
+  const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY as string);
+  if (
+    typeof decoded === 'string' ||
+    typeof decoded.userId !== 'string' ||
+    typeof decoded.iat !== 'number'
+  ) {
+    return next(new AppError('Invalid token', 401));
+  }
+  // 3. check if user exits
+  const currentUser = await UserModel.findById(decoded.userId);
+  if (!currentUser) {
+    return next(
+      new AppError(
+        'The user belonging to this token does no longer exist.',
+        401
+      )
+    );
+  }
+  // 4. check if user change his password after token created
+  if (currentUser.changePasswordAt) {
+    const convertDate = Math.floor(
+      currentUser.changePasswordAt.getTime() / 1000
+    );
+    if (convertDate > decoded.iat * 1000) {
+      return next(
+        new AppError(
+          'User recently changed password! Please log in again.',
+          401
+        )
+      );
+    }
+  }
+  req.user = currentUser;
+  next();
+};
+
+// @desc   Allowed to specific roles
+// @access private
+export const allowedTo = (...roles: IUser['role'][]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    //  1. check if user role is allowed to access this route
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(
+        new AppError('You are not allowed to access this route', 403)
+      );
+    }
+    next();
+  };
 };

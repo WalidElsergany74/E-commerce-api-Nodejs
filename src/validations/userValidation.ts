@@ -16,7 +16,7 @@ const userBaseSchema = z.object({
     .trim()
     .min(1, 'Profile image cannot be empty')
     .optional(),
-  role: z.enum(['user', 'admin']).optional()
+  role: z.enum(['user', 'manager', 'admin']).optional()
 });
 
 const createUserBodySchema = userBaseSchema
