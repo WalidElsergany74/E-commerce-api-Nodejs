@@ -6,7 +6,8 @@ const validate = (schema: ZodType) => {
     const parsed: any = await schema.parseAsync({
       body: req.body || {},
       params: req.params,
-      query: req.query
+      query: req.query,
+      userId: req.user?._id?.toString()
     });
 
     // نحفظ الـ body النظيف اللي طلع من Zod (بعد إزالة أي حقول زيادة)

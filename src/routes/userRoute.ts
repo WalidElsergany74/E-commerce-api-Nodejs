@@ -3,25 +3,59 @@ import validate from '../middlewares/validateMiddleware';
 import * as authController from '../controllers/authController';
 import * as userController from '../controllers/userController';
 import {
+  changeLoggedUserPasswordSchema,
   changeUserPasswordSchema,
   createUserSchema,
   deleteUserSchema,
   getUserSchema,
+  logoutUserSchema,
+  updateLoggedUserSchema,
   updateUserSchema
 } from '../validations/userValidation';
 
 const router = Router();
 
-router.use(authController.protect);
-
 // جميع راوتات اليوزرز تتطلب تسجيل دخول
 router.use(authController.protect);
+
+router
+  .route('/me')
+  .get(
+    authController.allowedTo('admin', 'manager', 'user'),
+    userController.getLoggedUserData,
+    userController.getSingleUser
+  )
+  .put(
+    authController.allowedTo('admin', 'manager', 'user'),
+    userController.uploadUserImage,
+    userController.resizeImage,
+    validate(updateLoggedUserSchema),
+    userController.updateLoggedUserData
+  )
+  .delete(
+    authController.allowedTo('admin', 'manager', 'user'),
+    userController.deleteLoggedUser
+  );
+
+router.put(
+  '/changepassword/me',
+  authController.allowedTo('admin', 'manager', 'user'),
+  validate(changeLoggedUserPasswordSchema),
+  userController.updateLoggedUserPassword
+);
 
 router.put(
   '/changepassword/:id',
   authController.allowedTo('admin'),
   validate(changeUserPasswordSchema),
   userController.changePassword
+);
+
+router.post(
+  '/logout/:id',
+  authController.allowedTo('admin'),
+  validate(logoutUserSchema),
+  userController.logoutUser
 );
 
 router

@@ -13,6 +13,7 @@ const router = Router();
 
 router.post('/signup', validate(signUpSchema), authController.signUp);
 router.post('/login', validate(loginSchema), authController.login);
+router.post('/logout', authController.protect, authController.logout);
 router.post(
   '/forgotpassword',
   validate(forgotPasswordSchema),

@@ -1,18 +1,12 @@
 import { NextFunction, Request, Response } from 'express';
-import { type Types } from 'mongoose';
-import jwt, { type SignOptions } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import slugify from 'slugify';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import UserModel, { type IUser } from '../models/userModel';
 import AppError from '../utils/appError';
-import crypto from 'crypto';
 import { sendEmail } from '../utils/sendEmail';
-
-// Function to create token reusable
-const createToken = (payload: Types.ObjectId | string) =>
-  jwt.sign({ userId: payload }, process.env.JWT_SECRET_KEY as string, {
-    expiresIn: process.env.JWT_EXPIRE_IN as SignOptions['expiresIn']
-  });
+import createToken from '../utils/createToken';
 
 // @desc   Get Signup
 // @route  GET /api/v1/auth/signup
@@ -53,12 +47,39 @@ export const login = async (
     return next(new AppError('Email or password is incorrect', 401));
   }
 
-  // 2. create token
+  // 2. block login if account is deactivated
+  if (!user.active) {
+    return next(
+      new AppError('Your account is deactivated. Please contact support.', 403)
+    );
+  }
+
+  // 3. create token
   const token = createToken(user._id);
-  // 3. send token
+  // 4. send token
   res.status(200).json({
     data: user,
     token
+  });
+};
+
+// @desc   Logout logged-in user (user / manager / admin)
+// @route  POST /api/v1/auth/logout
+// @access private
+export const logout = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return next(new AppError('You are not logged in', 401));
+  }
+  await UserModel.findByIdAndUpdate(req.user._id, {
+    logoutAt: new Date()
+  });
+  res.status(200).json({
+    status: 'success',
+    message: 'Logged out successfully'
   });
 };
 
@@ -104,12 +125,24 @@ export const protect = async (
       )
     );
   }
-  // 4. check if user change his password after token created
+  if (!currentUser.active) {
+    return next(
+      new AppError('Your account is deactivated. Please contact support.', 401)
+    );
+  }
+  // 4. check if user logged out after token created
+  if (currentUser.logoutAt) {
+    const logoutTimestamp = Math.floor(currentUser.logoutAt.getTime() / 1000);
+    if (logoutTimestamp > decoded.iat) {
+      return next(new AppError('You are logged out. Please login again.', 401));
+    }
+  }
+  // 5. check if user change his password after token created
   if (currentUser.changePasswordAt) {
     const convertDate = Math.floor(
       currentUser.changePasswordAt.getTime() / 1000
     );
-    if (convertDate > decoded.iat * 1000) {
+    if (convertDate > decoded.iat) {
       return next(
         new AppError('User recently changed password! Please login again.', 401)
       );
@@ -210,7 +243,8 @@ export const verifyResetCode = async (
   if (!user) {
     return next(new AppError('Reset code is invalid or has expired', 400));
   }
-  //3. If user found, set PasswordResetTokenVerify to true and return success message
+  // 3. If user found, mark verified and clear token so code cannot be reused
+  user.PasswordResetToken = undefined;
   user.PasswordResetTokenVerify = true;
   await user.save();
   res.status(200).json({
@@ -224,8 +258,10 @@ export const resetPassword = async (
   res: Response,
   next: NextFunction
 ) => {
-  // 1. Get user by email from db
-  const user = await UserModel.findOne({ email: req.body.email });
+  // 1. Get user by email from db (include hidden PasswordResetTokenVerify)
+  const user = await UserModel.findOne({ email: req.body.email }).select(
+    '+PasswordResetTokenVerify'
+  );
   if (!user) {
     return next(
       new AppError(`User not found for this email: ${req.body.email}`, 400)
@@ -237,6 +273,7 @@ export const resetPassword = async (
   }
   // 3. Update user's password and clear reset code fields
   user.password = req.body.newPassword;
+  user.changePasswordAt = new Date();
   user.PasswordResetToken = undefined;
   user.PasswordResetTokenExpire = undefined;
   user.PasswordResetTokenVerify = undefined;
