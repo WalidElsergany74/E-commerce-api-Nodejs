@@ -80,12 +80,14 @@ export const verifyResetCodeSchema = z.object({
 export const resetPasswordSchema = z.object({
   body: z
     .object({
+      email: z.string().trim().toLowerCase().email('Invalid email address'),
       newPassword: z.string().min(8, 'Password must be 8 characters at least'),
       passwordConfirmation: z
         .string()
         .min(1, 'Password confirmation is required')
     })
     .refine((data) => data.newPassword === data.passwordConfirmation, {
-      message: "Passwords don't match"
+      message: "Passwords don't match",
+      path: ['passwordConfirmation']
     })
 });

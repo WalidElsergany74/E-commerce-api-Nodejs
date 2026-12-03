@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod + Express 5 + Mongoose 9) covering Auth (Sign Up & Login with JWT), Role-Based Authorization (user / manager / admin), Categories, SubCategories (Direct & Nested), Brands, Colors, Sizes, Products, Users, Image Uploads (Multer + Sharp), Query Features, auto-saving ID/token scripts, and saved Success & Failure example responses.",
+    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Organized clearly into Catalog, Public Auth (Signup / Login / Forgot & Reset Password), Logged-In User Profile (/me - self actions via Bearer token), and Users Management (Admin & Manager RBAC permissions).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -201,7 +201,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"name\": \"Electronics\",\n    \"slug\": \"electronics\",\n    \"image\": \"https://example.com/categories/electronics.png\",\n    \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -221,8 +221,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -363,7 +363,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"name\": \"Electronics\",\n    \"slug\": \"electronics\",\n    \"image\": \"https://example.com/categories/electronics.png\",\n    \"createdAt\": \"2026-11-28T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Zod Validation Error",
+              "name": "422 Unprocessable Entity - Zod Validation Error",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -395,8 +395,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -930,7 +930,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": {\n      \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n      \"name\": \"Electronics\"\n    },\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -950,8 +950,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -1088,7 +1088,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Category Not Found (Zod)",
+              "name": "422 Unprocessable Entity - Category Not Found (Zod)",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -1120,8 +1120,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -1613,7 +1613,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b111c4d5e6f7a8b9c111\",\n    \"name\": \"Smartphones\",\n    \"slug\": \"smartphones\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"createdAt\": \"2026-11-28T10:15:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:15:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Parent Category Not Found",
+              "name": "422 Unprocessable Entity - Parent Category Not Found",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -1647,8 +1647,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -1992,7 +1992,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"name\": \"Apple\",\n    \"slug\": \"apple\",\n    \"image\": \"https://example.com/brands/apple.png\",\n    \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:30:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -2012,8 +2012,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2154,7 +2154,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"name\": \"Apple\",\n    \"slug\": \"apple\",\n    \"image\": \"https://example.com/brands/apple.png\",\n    \"createdAt\": \"2026-11-28T10:30:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:30:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Zod Validation Error",
+              "name": "422 Unprocessable Entity - Zod Validation Error",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -2186,8 +2186,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2527,7 +2527,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Midnight Red\",\n    \"slug\": \"midnight-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:40:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -2547,8 +2547,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2685,7 +2685,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Midnight Red\",\n    \"slug\": \"midnight-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:40:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid hexCode (Zod)",
+              "name": "422 Unprocessable Entity - Invalid hexCode (Zod)",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -2717,8 +2717,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2885,7 +2885,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n    \"name\": \"Crimson Red\",\n    \"slug\": \"crimson-red\",\n    \"hexCode\": \"#FF0000\",\n    \"createdAt\": \"2026-11-28T10:40:00.000Z\",\n    \"updatedAt\": \"2026-11-28T10:45:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Empty Body (Zod)",
+              "name": "422 Unprocessable Entity - Empty Body (Zod)",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -2918,8 +2918,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -3224,7 +3224,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1f555c4d5e6f7a8b9c555\",\n    \"name\": \"XL\",\n    \"slug\": \"xl\",\n    \"createdAt\": \"2026-12-01T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T10:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -3244,8 +3244,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -3382,7 +3382,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1f555c4d5e6f7a8b9c555\",\n    \"name\": \"XL\",\n    \"slug\": \"xl\",\n    \"createdAt\": \"2026-12-01T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T10:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Zod Validation Error",
+              "name": "422 Unprocessable Entity - Zod Validation Error",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -3414,8 +3414,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -3816,7 +3816,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 25,\n    \"price\": 1199,\n    \"priceAfterDiscount\": 1099,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      {\n        \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n        \"name\": \"Midnight Red\",\n        \"hexCode\": \"#FF0000\"\n      }\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": {\n      \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n      \"name\": \"Electronics\"\n    },\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:00:00.000Z\",\n    \"sizes\": [\n      {\n        \"_id\": \"65f1f555c4d5e6f7a8b9c555\",\n        \"name\": \"XL\"\n      }\n    ]\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -3836,8 +3836,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -3974,7 +3974,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 25,\n    \"price\": 1199,\n    \"priceAfterDiscount\": 1099,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      \"65f1e444c4d5e6f7a8b9c444\"\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:00:00.000Z\",\n    \"sizes\": [\n      \"65f1f555c4d5e6f7a8b9c555\"\n    ]\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Zod Validation Errors (Discount, Missing Sizes & Duplicate Colors)",
+              "name": "422 Unprocessable Entity - Zod Validation Errors (Discount, Missing Sizes & Duplicate Colors)",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -4006,8 +4006,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -4129,7 +4129,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"title\": \"iPhone 16 Pro\",\n    \"slug\": \"iphone-16-pro\",\n    \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"stock\": 40,\n    \"price\": 1149,\n    \"priceAfterDiscount\": 999,\n    \"sold\": 12,\n    \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n    \"ratingsAvg\": 4.8,\n    \"ratingCount\": 42,\n    \"images\": [\n      \"https://example.com/images/iphone-1.jpg\",\n      \"https://example.com/images/iphone-2.jpg\"\n    ],\n    \"colors\": [\n      \"65f1e444c4d5e6f7a8b9c444\"\n    ],\n    \"brand\": \"65f1c222c4d5e6f7a8b9c222\",\n    \"category\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n    \"subcategory\": [\n      \"65f1b111c4d5e6f7a8b9c111\"\n    ],\n    \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n    \"updatedAt\": \"2026-11-28T11:10:00.000Z\",\n    \"sizes\": [\n      \"65f1f555c4d5e6f7a8b9c555\"\n    ]\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Discount >= Price (Zod)",
+              "name": "422 Unprocessable Entity - Discount >= Price (Zod)",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -4162,8 +4162,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -4644,12 +4644,1358 @@
       ]
     },
     {
-      "name": "9. Users",
+      "name": "9. Auth (Public)",
+      "description": "Public authentication & password recovery endpoints (no Bearer token required). Sign Up & Login automatically save `token` and `userId` to collection variables.",
       "item": [
         {
-          "name": "Get All Users",
+          "name": "Sign Up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Public — Registers a new account (role always defaults to `user`), checks unique email & Egyptian/Saudi phone, hashes password, and returns JWT token (password hidden via schema toJSON).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Validation Error (Duplicate Email/Phone)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"email\",\n      \"message\": \"Email already in use\"\n    },\n    {\n      \"path\": \"phone\",\n      \"message\": \"Phone already in use\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "  }",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public — Authenticates user and saves JWT `token` & `userId`. Blocked with 403 if account is deactivated (`active: false`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            },
+            {
+              "name": "401 Unauthorized - Incorrect Email or Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"WrongPassword\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Email or password is incorrect\"\n}"
+            },
+            {
+              "name": "403 Forbidden - Account Deactivated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"deactivated@example.com\",\n  \"password\": \"Password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Your account is deactivated. Please contact support.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "  }",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot Password (Send 6-Digit Reset Code)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgotpassword",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgotpassword"
+              ]
+            },
+            "description": "Public — Step 1 of password recovery. Generates a 6-digit code, saves its SHA-256 hash in DB (valid 10 minutes), and emails the plain code to the user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Reset Code Sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgotpassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgotpassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ahmed@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Reset code sent to your email\"\n}"
+            },
+            {
+              "name": "400 Bad Request - User Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgotpassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgotpassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"unknown@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"User not found for this email: unknown@example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Reset Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/verifyResetPassword",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verifyResetPassword"
+              ]
+            },
+            "description": "Public — Step 2 of password recovery. Verifies the 6-digit reset code sent to the user email, marks reset verified, and clears the one-time token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resetCode\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Code Verified",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/verifyResetPassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verifyResetPassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resetCode\": \"123456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Reset code verified successfully\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid or Expired Code",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/verifyResetPassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verifyResetPassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resetCode\": \"000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Reset code is invalid or has expired\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/resetPassword",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "resetPassword"
+              ]
+            },
+            "description": "Public — Step 3 of password recovery. Sets `newPassword` (must match `passwordConfirmation`), updates `changePasswordAt` (invalidating old JWT tokens), and clears reset fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"newPassword\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Password Reset Successfully",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/resetPassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "resetPassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"newPassword\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Password has been reset successfully\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Code Not Verified Yet",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/resetPassword",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "resetPassword"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"newPassword\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Reset code has not been verified\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Logged User Profile (My Account - /me)",
+      "description": "Self-service endpoints for ANY logged-in user (`user`, `manager`, `admin`). Identifies the user exclusively from `Authorization: Bearer {{token}}` — no `:id` needed in URL.",
+      "item": [
+        {
+          "name": "Get My Profile [Any Logged-In User]",
           "request": {
             "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: user, manager, admin (Own Account).\nReturns the logged-in user profile using the Bearer token (password & reset token fields are hidden)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized - Password Changed or Deactivated",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"User recently changed password! Please login again.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile [Any Logged-In User]",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: user, manager, admin (Own Account).\nUpdates own profile (`name`, `email`, `phone`, `profileImage`). Cannot update `role`, `active`, or `password`.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Walid Elsergany",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "walid.new@example.com",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "phone",
+                  "value": "0501234567",
+                  "type": "text",
+                  "disabled": true,
+                  "description": "Egyptian or Saudi mobile number only"
+                },
+                {
+                  "key": "profileImage",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Optional profile image (600x600 JPEG)"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Profile Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Walid Elsergany\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Elsergany\",\n    \"slug\": \"walid-elsergany\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Duplicate Email or Phone",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"other@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"email\",\n      \"message\": \"Email already in use\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change My Password [Any Logged-In User]",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/changepassword/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "changepassword",
+                "me"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: user, manager, admin (Own Account).\nVerifies `currentPassword` against DB, confirms `password === passwordConfirmation`, updates `changePasswordAt`, and returns a fresh JWT `token` (auto-saved to `{{token}}`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password123\",\n  \"password\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Password Changed & New Token Issued",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/changepassword/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "changepassword",
+                    "me"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"Password123\",\n  \"password\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Incorrect Current Password",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/changepassword/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "changepassword",
+                    "me"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"WrongPassword\",\n  \"password\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"currentPassword\",\n      \"message\": \"Incorrect current password\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "  }",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate My Account (Soft Delete) [Any Logged-In User]",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: user, manager, admin (Own Account).\nSoft-deletes the logged-in account by setting `active: false`. Immediately invalidates the token (401) and blocks login (403) until reactivated by an Admin."
+          },
+          "response": [
+            {
+              "name": "200 OK - Account Deactivated",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Your account has been deactivated successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout [Any Logged-In User]",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: user, manager, admin (Own Account).\nUpdates `logoutAt` in MongoDB so the current JWT (and all older tokens issued before logout) are invalidated on the backend."
+          },
+          "response": [
+            {
+              "name": "200 OK - Logged Out Successfully",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Logged out successfully\"\n}"
+            },
+            {
+              "name": "401 Unauthorized - Already Logged Out Token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are logged out. Please login again.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11. Users Management (Admin & Manager)",
+      "description": "Dashboard administration endpoints for managing users:\n- **Admin & Manager**: Read-only (`GET /users`, `GET /users/:id`).\n- **Admin ONLY**: Create, Update (including `role` & `active` reactivation), Change Password, Force Logout (`POST /users/logout/:id`), and Permanent Delete (`DELETE /users/:id`).",
+      "item": [
+        {
+          "name": "Get All Users [Admin, Manager]",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Accept",
@@ -4684,26 +6030,16 @@
                 },
                 {
                   "key": "fields",
-                  "value": "name,email,phone,role",
+                  "value": "name,email,phone,role,active",
                   "disabled": true
                 }
               ]
             },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "🔒 Protected — Allowed roles: admin, manager. Requires `Authorization: Bearer {{token}}`."
+            "description": "🔒 Protected — Allowed roles: admin, manager (Read Only). Requires `Authorization: Bearer {{token}}`."
           },
           "response": [
             {
-              "name": "200 OK - Success (Password Excluded)",
+              "name": "200 OK - Success",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -4745,62 +6081,6 @@
               "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Walid Ahmed\",\n      \"slug\": \"walid-ahmed\",\n      \"email\": \"walid@example.com\",\n      \"phone\": \"01012345678\",\n      \"role\": \"user\",\n      \"active\": true,\n      \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n      \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 5,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             },
             {
-              "name": "401 Unauthorized - Missing Token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/users?page=1&limit=5&sort=-createdAt",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users"
-                  ],
-                  "query": [
-                    {
-                      "key": "page",
-                      "value": "1"
-                    },
-                    {
-                      "key": "limit",
-                      "value": "5"
-                    },
-                    {
-                      "key": "sort",
-                      "value": "-createdAt"
-                    },
-                    {
-                      "key": "keyword",
-                      "value": "walid",
-                      "disabled": true
-                    },
-                    {
-                      "key": "fields",
-                      "value": "name,email,phone,role",
-                      "disabled": true
-                    }
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are not login, please login to get access this route\"\n}"
-            },
-            {
               "name": "403 Forbidden - Regular User Not Allowed",
               "originalRequest": {
                 "method": "GET",
@@ -4811,36 +6091,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/users?page=1&limit=5&sort=-createdAt",
+                  "raw": "{{baseUrl}}/users",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "users"
-                  ],
-                  "query": [
-                    {
-                      "key": "page",
-                      "value": "1"
-                    },
-                    {
-                      "key": "limit",
-                      "value": "5"
-                    },
-                    {
-                      "key": "sort",
-                      "value": "-createdAt"
-                    },
-                    {
-                      "key": "keyword",
-                      "value": "walid",
-                      "disabled": true
-                    },
-                    {
-                      "key": "fields",
-                      "value": "name,email,phone,role",
-                      "disabled": true
-                    }
                   ]
                 }
               },
@@ -4859,9 +6115,19 @@
           ]
         },
         {
-          "name": "Get Single User",
+          "name": "Get Single User [Admin, Manager]",
           "request": {
             "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Accept",
@@ -4878,17 +6144,7 @@
                 "{{userId}}"
               ]
             },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "🔒 Protected — Allowed roles: admin, manager. Requires `Authorization: Bearer {{token}}`."
+            "description": "🔒 Protected — Allowed roles: admin, manager (Read Only). Requires `Authorization: Bearer {{token}}`."
           },
           "response": [
             {
@@ -4925,7 +6181,7 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Invalid MongoId (Zod)",
+              "name": "422 Unprocessable Entity - Invalid MongoId (Zod)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -4945,8 +6201,8 @@
                   ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -4993,9 +6249,19 @@
           ]
         },
         {
-          "name": "Create User",
+          "name": "Create User [Admin Only]",
           "request": {
             "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Accept",
@@ -5011,7 +6277,7 @@
                 "users"
               ]
             },
-            "description": "🔒 Protected — Allowed roles: admin ONLY. Requires `Authorization: Bearer {{token}}`.\n\nCreates a user (supports optional `profileImage` upload resized to 600x600 JPEG). Phone accepts Egyptian (010/011/012/015...) and Saudi (05...) mobile numbers only. Password is hashed via pre-save hook and hidden from JSON responses.",
+            "description": "🔒 Protected — Allowed roles: admin ONLY.\nCreates a user with any role (`user`, `manager`, `admin`) and optional `profileImage`.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -5043,7 +6309,7 @@
                 },
                 {
                   "key": "role",
-                  "value": "user",
+                  "value": "manager",
                   "type": "text",
                   "disabled": true,
                   "description": "Optional: user | manager | admin"
@@ -5052,18 +6318,7 @@
                   "key": "profileImage",
                   "type": "file",
                   "src": "",
-                  "disabled": true,
-                  "description": "Optional profile image file"
-                }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
+                  "disabled": true
                 }
               ]
             }
@@ -5115,51 +6370,6 @@
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Zod Validation Errors (Duplicate Email/Phone, Invalid Phone, Password Mismatch)",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/users",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"Wa\",\n  \"email\": \"walid@example.com\",\n  \"phone\": \"12345\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Different123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"name\",\n      \"message\": \"Name must be 3 characters at least\"\n    },\n    {\n      \"path\": \"phone\",\n      \"message\": \"Invalid phone number (only Egyptian and Saudi mobile numbers are accepted)\"\n    },\n    {\n      \"path\": \"passwordConfirmation\",\n      \"message\": \"Passwords don't match\"\n    }\n  ]\n}"
-            },
-            {
               "name": "403 Forbidden - Admin Only (Manager Cannot Create Users)",
               "originalRequest": {
                 "method": "POST",
@@ -5200,6 +6410,9 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "  }",
                   "  if (jsonData && jsonData.data && jsonData.data._id) {",
                   "    pm.collectionVariables.set('userId', jsonData.data._id);",
                   "  }",
@@ -5210,10 +6423,24 @@
           ]
         },
         {
-          "name": "Update User (Without Password)",
+          "name": "Update User / Reactivate Account [Admin Only]",
           "request": {
             "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
               {
                 "key": "Accept",
                 "value": "application/json"
@@ -5229,57 +6456,20 @@
                 "{{userId}}"
               ]
             },
-            "description": "🔒 Protected — Allowed roles: admin ONLY. Requires `Authorization: Bearer {{token}}`.\n\nPartial update for user fields (name, email, phone, role, profileImage). Password cannot be updated here — use Change User Password instead.",
+            "description": "🔒 Protected — Allowed roles: admin ONLY.\nPartial update for any user (supports `name`, `email`, `phone`, `role`, `active` to reactivate/deactivate accounts, and `profileImage` via form-data). Cannot update `password` here.",
             "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "name",
-                  "value": "Walid Elsergany",
-                  "type": "text"
-                },
-                {
-                  "key": "phone",
-                  "value": "0501234567",
-                  "type": "text",
-                  "disabled": true,
-                  "description": "Optional Egyptian or Saudi mobile number"
-                },
-                {
-                  "key": "email",
-                  "value": "walid.new@example.com",
-                  "type": "text",
-                  "disabled": true
-                },
-                {
-                  "key": "role",
-                  "value": "admin",
-                  "type": "text",
-                  "disabled": true,
-                  "description": "Optional: user | manager | admin"
-                },
-                {
-                  "key": "profileImage",
-                  "type": "file",
-                  "src": "",
-                  "disabled": true
+              "mode": "raw",
+              "raw": "{\n  \"active\": true,\n  \"role\": \"manager\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
+              }
             }
           },
           "response": [
             {
-              "name": "200 OK - Success",
+              "name": "200 OK - Updated / Reactivated",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -5304,7 +6494,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Walid Elsergany\"\n}",
+                  "raw": "{\n  \"active\": true,\n  \"role\": \"manager\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5322,10 +6512,10 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Elsergany\",\n    \"slug\": \"walid-elsergany\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:10:00.000Z\"\n  }\n}"
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"manager\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
             },
             {
-              "name": "400 Bad Request - Email Already In Use",
+              "name": "422 Unprocessable Entity - Email Already In Use",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -5358,8 +6548,8 @@
                   }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "Unprocessable Entity",
+              "code": 422,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -5373,9 +6563,19 @@
           ]
         },
         {
-          "name": "Change User Password",
+          "name": "Change User Password [Admin Only]",
           "request": {
             "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -5397,7 +6597,7 @@
                 "{{userId}}"
               ]
             },
-            "description": "🔒 Protected — Allowed roles: admin ONLY. Requires `Authorization: Bearer {{token}}`.\n\nVerifies `currentPassword` against the stored bcrypt hash and confirms `password === passwordConfirmation` before hashing and saving the new password.",
+            "description": "🔒 Protected — Allowed roles: admin ONLY.\nChanges a specific user password by ID and updates `changePasswordAt`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"currentPassword\": \"Password123\",\n  \"password\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
@@ -5406,16 +6606,6 @@
                   "language": "json"
                 }
               }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
             }
           },
           "response": [
@@ -5465,44 +6655,67 @@
               ],
               "cookie": [],
               "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Walid Ahmed\",\n    \"slug\": \"walid-ahmed\",\n    \"email\": \"walid@example.com\",\n    \"phone\": \"01012345678\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Force Logout User [Admin Only]",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/logout/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "logout",
+                "{{userId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: admin ONLY.\nForces a specific user to log out immediately by updating `logoutAt` in MongoDB."
+          },
+          "response": [
             {
-              "name": "400 Bad Request - Incorrect Current Password",
+              "name": "200 OK - User Logged Out",
               "originalRequest": {
-                "method": "PUT",
+                "method": "POST",
                 "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
                   {
                     "key": "Accept",
                     "value": "application/json"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/users/changepassword/65f1a666c4d5e6f7a8b9c666",
+                  "raw": "{{baseUrl}}/users/logout/65f1a666c4d5e6f7a8b9c666",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "users",
-                    "changepassword",
+                    "logout",
                     "65f1a666c4d5e6f7a8b9c666"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"currentPassword\": \"WrongPassword\",\n  \"password\": \"NewPassword123\",\n  \"passwordConfirmation\": \"NewPassword123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -5511,14 +6724,58 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"currentPassword\",\n      \"message\": \"Incorrect current password\"\n    }\n  ]\n}"
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"User logged out successfully\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/logout/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "logout",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
             }
           ]
         },
         {
-          "name": "Delete User",
+          "name": "Delete User Permanently (Hard Delete) [Admin Only]",
           "request": {
             "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Accept",
@@ -5535,17 +6792,7 @@
                 "{{userId}}"
               ]
             },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "🔒 Protected — Allowed roles: admin ONLY. Requires `Authorization: Bearer {{token}}`."
+            "description": "🔒 Protected — Allowed roles: admin ONLY.\nPermanently removes the user document from MongoDB (unlike `DELETE /users/me` which performs soft delete)."
           },
           "response": [
             {
@@ -5614,356 +6861,7 @@
       ]
     },
     {
-      "name": "10. Auth",
-      "item": [
-        {
-          "name": "Sign Up",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/signup",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "signup"
-              ]
-            },
-            "description": "Registers a new user (role always defaults to `user`), validates unique email & Egyptian/Saudi phone, hashes password, and returns a JWT token. Automatically saves `token` and `userId` to collection variables.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "201 Created - Success",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/signup",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "signup"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-02T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-02T10:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
-            },
-            {
-              "name": "400 Bad Request - Email or Phone Already In Use",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/signup",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "signup"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ahmed Hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"Password123\",\n  \"passwordConfirmation\": \"Password123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"email\",\n      \"message\": \"Email already in use\"\n    },\n    {\n      \"path\": \"phone\",\n      \"message\": \"Phone already in use\"\n    }\n  ]\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  const jsonData = pm.response.json();",
-                  "  if (jsonData && jsonData.token) {",
-                  "    pm.collectionVariables.set('token', jsonData.token);",
-                  "  }",
-                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
-                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
-                  "  }",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "description": "Authenticates user with email & password and returns JWT token (password is automatically stripped from response via schema toJSON). Automatically saves `token` and `userId` to collection variables.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "200 OK - Success",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "login"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-02T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-02T10:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
-            },
-            {
-              "name": "401 Unauthorized - Incorrect Email or Password",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "login"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"WrongPassword123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Email or password is incorrect\"\n}"
-            },
-            {
-              "name": "400 Bad Request - Zod Validation Error",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "login"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"email\",\n      \"message\": \"Invalid email address\"\n    },\n    {\n      \"path\": \"password\",\n      \"message\": \"Password must be 8 characters at least\"\n    }\n  ]\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  const jsonData = pm.response.json();",
-                  "  if (jsonData && jsonData.token) {",
-                  "    pm.collectionVariables.set('token', jsonData.token);",
-                  "  }",
-                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
-                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
-                  "  }",
-                  "}"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "11. Error Scenarios",
+      "name": "12. Error Scenarios",
       "item": [
         {
           "name": "Unknown Route (404 Not Found)",
@@ -5987,7 +6885,7 @@
           },
           "response": [
             {
-              "name": "404 Not Found - Unknown URL",
+              "name": "404 Not Found",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -6031,15 +6929,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/users",
+              "raw": "{{baseUrl}}/users/me",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "users"
+                "users",
+                "me"
               ]
             },
-            "description": "Calls a protected route without an Authorization header to test 401 handling."
+            "description": "Tests calling a protected route without a Bearer token."
           },
           "response": [
             {
@@ -6053,12 +6952,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/users",
+                  "raw": "{{baseUrl}}/users/me",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "users"
+                    "users",
+                    "me"
                   ]
                 }
               },
@@ -6077,15 +6977,77 @@
           ]
         },
         {
-          "name": "Admin-Only Route With Non-Admin Token - Forbidden (403)",
+          "name": "Invalid JWT Token - Unauthorized (401)",
           "request": {
-            "method": "DELETE",
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid.jwt.signature",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
               }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "Tests `JsonWebTokenError` handling in `globalError.ts` returning 401 instead of 500."
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized - Invalid Token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Invalid token. Please log in again!\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Admin-Only Route With Non-Admin Token - Forbidden (403)",
+          "request": {
+            "method": "DELETE",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -6096,6 +7058,12 @@
                 }
               ]
             },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/products/{{productId}}",
               "host": [
@@ -6106,7 +7074,7 @@
                 "{{productId}}"
               ]
             },
-            "description": "Test calling an admin-only route (`DELETE /products/:id`) with a `user` or `manager` token to verify 403 Forbidden."
+            "description": "Test calling an admin-only route (`DELETE /products/:id`) with a `user` or `manager` token."
           },
           "response": [
             {

@@ -13,6 +13,7 @@ export interface IUser extends Document {
   createdAt: Date;
   updatedAt: Date;
   changePasswordAt?: Date;
+  logoutAt?: Date;
   PasswordResetToken?: string;
   PasswordResetTokenExpire?: Date;
   PasswordResetTokenVerify?: boolean;
@@ -65,17 +66,35 @@ const userSchema = new Schema<IUser>(
     changePasswordAt: {
       type: Date
     },
-    PasswordResetToken: {
-      type: String
-    },
-    PasswordResetTokenExpire: {
+    logoutAt: {
       type: Date
     },
+    PasswordResetToken: {
+      type: String,
+      select: false
+    },
+    PasswordResetTokenExpire: {
+      type: Date,
+      select: false
+    },
     PasswordResetTokenVerify: {
-      type: Boolean
+      type: Boolean,
+      select: false
     }
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_doc, ret: Record<string, any>) {
+        delete ret.password;
+        delete ret.PasswordResetToken;
+        delete ret.PasswordResetTokenExpire;
+        delete ret.PasswordResetTokenVerify;
+        delete ret.logoutAt;
+        return ret;
+      }
+    }
+  }
 );
 
 const setImageURL = (doc: IUser) => {

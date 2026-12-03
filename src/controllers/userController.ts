@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import AppError from '../utils/appError';
 import bcrypt from 'bcryptjs';
 import slugify from 'slugify';
+import createToken from '../utils/createToken';
 
 // Upload and Store image
 export const uploadUserImage = uploadSingleImage('profileImage');
@@ -56,6 +57,7 @@ export const updateUser = async (req: Request, res: Response) => {
       profileImage: req.body.profileImage,
       email: req.body.email,
       role: req.body.role,
+      active: req.body.active,
       ...(req.body.name && { slug: slugify(req.body.name, { lower: true }) })
     },
     {
@@ -106,3 +108,114 @@ export const changePassword = async (req: Request, res: Response) => {
 // @route DELETE /api/v1/users/:id
 // @access private
 export const deleteUser = factory.deleteOne(UserModel);
+
+// @desc Get logged user data
+// @route GET /api/v1/users/me
+// @access private
+export const getLoggedUserData = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return next(new AppError('You are not logged in', 401));
+  }
+  req.params.id = req.user._id.toString();
+  next();
+};
+
+// @desc Update logged user Data
+// @route PUT /api/v1/users/me
+// @access private
+export const updateLoggedUserData = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError('You are not logged in', 401);
+  }
+  const document = await UserModel.findByIdAndUpdate(
+    req.user._id,
+    {
+      name: req.body.name,
+      phone: req.body.phone,
+      profileImage: req.body.profileImage,
+      email: req.body.email,
+      ...(req.body.name && { slug: slugify(req.body.name, { lower: true }) })
+    },
+    {
+      new: true,
+      runValidators: true
+    }
+  );
+
+  if (!document) {
+    throw new AppError(`No document for this id ${req.user._id}`, 404);
+  }
+
+  res.status(200).json({
+    status: 'success',
+    data: document
+  });
+};
+
+export const updateLoggedUserPassword = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError('You are not logged in', 401);
+  }
+  const document = await UserModel.findByIdAndUpdate(
+    req.user._id,
+    {
+      password: await bcrypt.hash(req.body.password, 12),
+      changePasswordAt: new Date()
+    },
+    {
+      new: true,
+      runValidators: true
+    }
+  );
+  if (!document) {
+    throw new AppError(`No document for this id ${req.user._id}`, 404);
+  }
+  const token = createToken(document._id);
+  res.status(200).json({
+    status: 'success',
+    data: document,
+    token
+  });
+};
+
+export const deleteLoggedUser = async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError('You are not logged in', 401);
+  }
+  const document = await UserModel.findByIdAndUpdate(
+    req.user._id,
+    { active: false, logoutAt: new Date() },
+    { new: true }
+  );
+  if (!document) {
+    throw new AppError(`No document for this id ${req.user._id}`, 404);
+  }
+  res.status(200).json({
+    status: 'success',
+    message: 'Your account has been deactivated successfully',
+    data: null
+  });
+};
+
+// @desc   Force logout a user (Admin only)
+// @route  POST /api/v1/users/logout/:id
+// @access private (Admin)
+export const logoutUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const user = await UserModel.findByIdAndUpdate(
+    id,
+    { logoutAt: new Date() },
+    { new: true }
+  );
+  if (!user) {
+    throw new AppError(`No document for this id ${id}`, 404);
+  }
+  res.status(200).json({
+    status: 'success',
+    message: 'User logged out successfully'
+  });
+};

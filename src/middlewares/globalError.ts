@@ -44,9 +44,9 @@ const globalError = (
   res: Response,
   _next: NextFunction
 ) => {
-  // 1) أخطاء Zod -> 400
+  // 1) أخطاء Zod -> 422
   if (err instanceof ZodError) {
-    res.status(400).json({
+    res.status(422).json({
       status: 'fail',
       message: 'Validation failed',
       errors: err.issues.map((issue) => ({

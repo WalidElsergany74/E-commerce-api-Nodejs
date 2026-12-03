@@ -113,6 +113,8 @@ export const getUserSchema = idParamSchema('user');
 
 export const deleteUserSchema = idParamSchema('user');
 
+export const logoutUserSchema = idParamSchema('user');
+
 export const createUserSchema = z
   .object({
     body: createUserBodySchema
@@ -128,6 +130,9 @@ export const updateUserSchema = z
       id: mongoIdSchema('user')
     }),
     body: userBaseSchema
+      .extend({
+        active: z.boolean().optional()
+      })
       .partial()
       .refine((data) => Object.keys(data).length > 0, {
         message: 'At least one field must be provided for update'
@@ -139,5 +144,53 @@ export const updateUserSchema = z
     }
     if (body.phone) {
       await checkUniquePhone(body.phone, ctx, params.id);
+    }
+  });
+
+export const updateLoggedUserSchema = z
+  .object({
+    userId: mongoIdSchema('user'),
+    body: userBaseSchema
+      .omit({ role: true })
+      .partial()
+      .refine((data) => Object.keys(data).length > 0, {
+        message: 'At least one field must be provided for update'
+      })
+  })
+  .superRefine(async ({ userId, body }, ctx) => {
+    if (body.email) {
+      await checkUniqueEmail(body.email, ctx, userId);
+    }
+    if (body.phone) {
+      await checkUniquePhone(body.phone, ctx, userId);
+    }
+  });
+
+export const changeLoggedUserPasswordSchema = z
+  .object({
+    userId: mongoIdSchema('user'),
+    body: changeUserPasswordBodySchema
+  })
+  .superRefine(async ({ userId, body }, ctx) => {
+    const user = await UserModel.findById(userId).select('+password');
+    if (!user) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body', 'currentPassword'],
+        message: 'User not found'
+      });
+      return;
+    }
+
+    const isCorrectPassword = await bcrypt.compare(
+      body.currentPassword,
+      user.password
+    );
+    if (!isCorrectPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body', 'currentPassword'],
+        message: 'Incorrect current password'
+      });
     }
   });
