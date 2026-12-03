@@ -3,18 +3,12 @@ import express, {
   type Request,
   type Response
 } from 'express';
-import morgan from 'morgan';
-import categoryRoute from './routes/categoryRoute';
-import subcategoryRoute from './routes/subCategoryRoutes';
-import brandRoute from './routes/brandRoute';
-import colorRoute from './routes/colorRoute';
-import productRoute from './routes/productRoute';
-import sizeRoute from './routes/sizeRoute';
-import userRoute from './routes/userRoute';
-import authRoutes from './routes/authRoutes';
-import AppError from './utils/appError';
-import globalError from './middlewares/globalError';
 import path from 'path';
+import morgan from 'morgan';
+import mountRoutes from './routes';
+import AppError from './shared/utils/appError';
+import globalError from './shared/middlewares/error.middleware';
+
 const app = express();
 
 // Parse nested query strings like ?price[gte]=100 in Express 5
@@ -44,14 +38,7 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Mount Routes
-app.use('/api/v1/categories', categoryRoute);
-app.use('/api/v1/subcategories', subcategoryRoute);
-app.use('/api/v1/brands', brandRoute);
-app.use('/api/v1/colors', colorRoute);
-app.use('/api/v1/sizes', sizeRoute);
-app.use('/api/v1/products', productRoute);
-app.use('/api/v1/users', userRoute);
-app.use('/api/v1/auth', authRoutes);
+mountRoutes(app);
 
 // Unknown Routes -> 404
 app.use((req: Request, _res: Response, next: NextFunction) => {

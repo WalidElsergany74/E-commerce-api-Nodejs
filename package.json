@@ -15,8 +15,8 @@
     "lint": "eslint \"src/**/*.ts\"",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\"",
-    "seed:import": "tsx src/utils/dummyData/seeder.ts -i",
-    "seed:destroy": "tsx src/utils/dummyData/seeder.ts -d"
+    "seed:import": "tsx src/scripts/seed/seeder.ts -i",
+    "seed:destroy": "tsx src/scripts/seed/seeder.ts -d"
   },
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
