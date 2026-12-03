@@ -54,3 +54,27 @@ export const loginSchema = z.object({
     password: z.string().min(8, 'Password must be 8 characters at least')
   })
 });
+
+export const forgotPasswordSchema = z.object({
+  body: z.object({
+    email: z
+      .string()
+      .min(1, 'Email is required')
+      .trim()
+      .toLowerCase()
+      .email('Invalid email address')
+  })
+});
+
+export const resetPasswordSchema = z.object({
+  body: z
+    .object({
+      password: z.string().min(8, 'Password must be 8 characters at least'),
+      passwordConfirmation: z
+        .string()
+        .min(1, 'Password confirmation is required')
+    })
+    .refine((data) => data.password === data.passwordConfirmation, {
+      message: "Passwords don't match"
+    })
+});

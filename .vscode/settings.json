@@ -1,5 +1,10 @@
 {
-  "cSpell.words": ["cahngepassword", "changepassword", "maxlength"],
+  "cSpell.words": [
+    "cahngepassword",
+    "changepassword",
+    "forgotpassword",
+    "maxlength"
+  ],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.codeActionsOnSave": {
