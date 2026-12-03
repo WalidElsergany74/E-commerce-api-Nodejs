@@ -6,10 +6,11 @@ import bcrypt from 'bcryptjs';
 import UserModel, { type IUser } from '../models/userModel';
 import AppError from '../utils/appError';
 import crypto from 'crypto';
+import { sendEmail } from '../utils/sendEmail';
 
 // Function to create token reusable
 const createToken = (payload: Types.ObjectId | string) =>
-  jwt.sign({ userId: payload }, process.env.JWT_SECRECT_KEY as string, {
+  jwt.sign({ userId: payload }, process.env.JWT_SECRET_KEY as string, {
     expiresIn: process.env.JWT_EXPIRE_IN as SignOptions['expiresIn']
   });
 
@@ -110,10 +111,7 @@ export const protect = async (
     );
     if (convertDate > decoded.iat * 1000) {
       return next(
-        new AppError(
-          'User recently changed password! Please log in again.',
-          401
-        )
+        new AppError('User recently changed password! Please login again.', 401)
       );
     }
   }
@@ -163,4 +161,29 @@ export const forgotPassword = async (
   await user.save();
 
   // 3. Send the plain `resetCode` to user's email
+  const message = `Hi ${user.name}, \n we received a request to reset password on E-shop Account. \n ${resetCode} \n Enter this code to coplete the reset.
+   \n`;
+  try {
+    await sendEmail({
+      email: user.email,
+      subject: 'Your password reset code (valid for 10 minutes)',
+      message
+    });
+  } catch (error) {
+    console.error('sendEmail error:', error);
+    user.PasswordResetToken = undefined;
+    user.PasswordResetTokenExpire = undefined;
+    user.PasswordResetTokenVerify = undefined;
+    await user.save();
+    return next(
+      new AppError(
+        'There was an error sending the email. Try again later!',
+        500
+      )
+    );
+  }
+  res.status(200).json({
+    status: 'success',
+    message: 'Reset code sent to youtr email'
+  });
 };
