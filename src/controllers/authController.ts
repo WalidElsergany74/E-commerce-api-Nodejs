@@ -161,7 +161,7 @@ export const forgotPassword = async (
   await user.save();
 
   // 3. Send the plain `resetCode` to user's email
-  const message = `Hi ${user.name}, \n we received a request to reset password on E-shop Account. \n ${resetCode} \n Enter this code to coplete the reset.
+  const message = `Hi ${user.name}, \n we received a request to reset password on E-shop Account. \n ${resetCode} \n Enter this code to complete the reset.
    \n`;
   try {
     await sendEmail({
@@ -184,6 +184,66 @@ export const forgotPassword = async (
   }
   res.status(200).json({
     status: 'success',
-    message: 'Reset code sent to youtr email'
+    message: 'Reset code sent to your email'
+  });
+};
+
+// @desc verify reset code
+// POST /api/v1/verifyResetCode
+// access public
+export const verifyResetCode = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // 1.Get user by reset code from db
+  const hashedResetCode = crypto
+    .createHash('sha256')
+    .update(req.body.resetCode)
+    .digest('hex');
+
+  const user = await UserModel.findOne({
+    PasswordResetToken: hashedResetCode,
+    PasswordResetTokenExpire: { $gt: new Date() }
+  });
+  // 2. If user not found or reset code expired, return error
+  if (!user) {
+    return next(new AppError('Reset code is invalid or has expired', 400));
+  }
+  //3. If user found, set PasswordResetTokenVerify to true and return success message
+  user.PasswordResetTokenVerify = true;
+  await user.save();
+  res.status(200).json({
+    status: 'success',
+    message: 'Reset code verified successfully'
+  });
+};
+
+export const resetPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // 1. Get user by email from db
+  const user = await UserModel.findOne({ email: req.body.email });
+  if (!user) {
+    return next(
+      new AppError(`User not found for this email: ${req.body.email}`, 400)
+    );
+  }
+  // 2. Check if reset code is verified
+  if (!user.PasswordResetTokenVerify) {
+    return next(new AppError('Reset code has not been verified', 400));
+  }
+  // 3. Update user's password and clear reset code fields
+  user.password = req.body.newPassword;
+  user.PasswordResetToken = undefined;
+  user.PasswordResetTokenExpire = undefined;
+  user.PasswordResetTokenVerify = undefined;
+  await user.save();
+  // 4. Send response
+  res.status(200).json({
+    status: 'success',
+    message: 'Password has been reset successfully'
   });
 };

@@ -66,15 +66,26 @@ export const forgotPasswordSchema = z.object({
   })
 });
 
+export const verifyResetCodeSchema = z.object({
+  body: z.object({
+    resetCode: z
+      .string()
+      .trim()
+      .min(1, 'Reset code is required')
+      .length(6, 'Reset code must be 6 digits')
+      .regex(/^\d+$/, 'Reset code must contain only digits')
+  })
+});
+
 export const resetPasswordSchema = z.object({
   body: z
     .object({
-      password: z.string().min(8, 'Password must be 8 characters at least'),
+      newPassword: z.string().min(8, 'Password must be 8 characters at least'),
       passwordConfirmation: z
         .string()
         .min(1, 'Password confirmation is required')
     })
-    .refine((data) => data.password === data.passwordConfirmation, {
+    .refine((data) => data.newPassword === data.passwordConfirmation, {
       message: "Passwords don't match"
     })
 });

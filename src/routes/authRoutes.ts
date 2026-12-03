@@ -4,7 +4,9 @@ import validate from '../middlewares/validateMiddleware';
 import {
   forgotPasswordSchema,
   loginSchema,
-  signUpSchema
+  resetPasswordSchema,
+  signUpSchema,
+  verifyResetCodeSchema
 } from '../validations/authValidation';
 
 const router = Router();
@@ -15,5 +17,15 @@ router.post(
   '/forgotpassword',
   validate(forgotPasswordSchema),
   authController.forgotPassword
+);
+router.post(
+  '/verifyResetPassword',
+  validate(verifyResetCodeSchema),
+  authController.verifyResetCode
+);
+router.post(
+  '/resetPassword',
+  validate(resetPasswordSchema),
+  authController.resetPassword
 );
 export default router;
