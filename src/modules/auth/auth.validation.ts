@@ -68,6 +68,7 @@ export const forgotPasswordSchema = z.object({
 
 export const verifyResetCodeSchema = z.object({
   body: z.object({
+    email: z.string().trim().toLowerCase().email('Invalid email address'),
     resetCode: z
       .string()
       .trim()
