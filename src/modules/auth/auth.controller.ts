@@ -152,6 +152,7 @@ export const verifyResetCode = async (
     .digest('hex');
 
   const user = await UserModel.findOne({
+    email: req.body.email,
     PasswordResetToken: hashedResetCode,
     PasswordResetTokenExpire: { $gt: new Date() }
   });
@@ -174,18 +175,24 @@ export const resetPassword = async (
   res: Response,
   next: NextFunction
 ) => {
-  // 1. Get user by email from db (include hidden PasswordResetTokenVerify)
+  // 1. Get user by email from db (include hidden reset fields)
   const user = await UserModel.findOne({ email: req.body.email }).select(
-    '+PasswordResetTokenVerify'
+    '+PasswordResetTokenVerify +PasswordResetTokenExpire'
   );
   if (!user) {
     return next(
       new AppError(`User not found for this email: ${req.body.email}`, 400)
     );
   }
-  // 2. Check if reset code is verified
-  if (!user.PasswordResetTokenVerify) {
-    return next(new AppError('Reset code has not been verified', 400));
+  // 2. Check if reset code is verified and not expired
+  if (
+    !user.PasswordResetTokenVerify ||
+    !user.PasswordResetTokenExpire ||
+    user.PasswordResetTokenExpire <= new Date()
+  ) {
+    return next(
+      new AppError('Reset code has not been verified or has expired', 400)
+    );
   }
   // 3. Update user's password and clear reset code fields
   user.password = req.body.newPassword;
