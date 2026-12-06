@@ -3,7 +3,8 @@
     "cahngepassword",
     "changepassword",
     "forgotpassword",
-    "maxlength"
+    "maxlength",
+    "virtuals"
   ],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",

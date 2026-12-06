@@ -66,6 +66,8 @@ const productPopulateOpt = [
   { path: 'sizes', select: 'name' }
 ];
 
+const singleProductPopulateOpt = [...productPopulateOpt, { path: 'reviews' }];
+
 // @desc   Get all products
 // @route  GET /api/v1/products
 // @access public
@@ -80,7 +82,7 @@ export const getProducts = factory.getAll(
 // @access public
 export const getSingleProduct = factory.getOne(
   ProductModel,
-  productPopulateOpt
+  singleProductPopulateOpt
 );
 
 // @desc   Create product

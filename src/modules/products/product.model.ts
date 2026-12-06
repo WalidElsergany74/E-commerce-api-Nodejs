@@ -9,7 +9,7 @@ export interface IProduct extends Document {
   priceAfterDiscount?: number;
   sold: number;
   imageCover: string;
-  ratingsAvg?: number;
+  ratingsAvg: number;
   ratingCount: number;
   images: string[];
   colors: Types.ObjectId[];
@@ -64,7 +64,8 @@ const productSchema = new Schema<IProduct>(
     },
     ratingsAvg: {
       type: Number,
-      min: [1, 'Rating must be above or equal 1.0'],
+      default: 0,
+      min: [0, 'Rating must be above or equal 0'],
       max: [5, 'Rating must be below or equal 5.0']
     },
     ratingCount: {
@@ -108,8 +109,20 @@ const productSchema = new Schema<IProduct>(
       }
     }
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    id: false,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
+  }
 );
+
+productSchema.virtual('reviews', {
+  ref: 'Review',
+  foreignField: 'product',
+  localField: '_id'
+});
+
 const setImageURL = (doc: IProduct) => {
   if (doc.imageCover) {
     const imageUrl = `${process.env.BASE_URL}/products/${doc.imageCover}`;

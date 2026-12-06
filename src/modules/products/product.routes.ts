@@ -8,8 +8,11 @@ import {
   getProductSchema,
   updateProductSchema
 } from './product.validation';
+import { reviewRoutes } from '../reviews';
 
 const router = Router();
+
+router.use('/:productId/reviews', reviewRoutes);
 
 router
   .route('/')

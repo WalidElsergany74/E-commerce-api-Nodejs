@@ -33,7 +33,7 @@ const productFields = z.object({
     .optional(),
   sold: z.number().int().min(0).optional(),
   imageCover: z.string().trim().min(1, 'Product imageCover is required'),
-  ratingsAvg: z.number().min(1).max(5).optional(),
+  ratingsAvg: z.number().min(0).max(5).optional(),
   ratingCount: z.number().int().min(0).optional(),
   images: z.array(z.string().trim().min(1)).optional(),
   colors: z.array(mongoIdSchema('color')).optional(),
