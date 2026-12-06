@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Organized clearly into Catalog (with single-product virtual Reviews populate), Public Auth (Signup / Login / Forgot & Reset Password), Logged-In User Profile (/me - self actions via Bearer token), Users Management (Admin & Manager RBAC permissions), and Product Reviews (one review per user per product + owner-only update & delete).",
+    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Organized clearly into Catalog (with single-product virtual Reviews populate), Public Auth (Signup / Login / Forgot & Reset Password), Logged-In User Profile (/me - self actions via Bearer token), Users Management (Admin & Manager RBAC permissions), Product Reviews (Direct + Nested under Products, auto-recalculating ratingsAvg & ratingCount), Wishlist (Token-based GET, atomic Toggle by :productId, Clear), and Addresses (Embedded user shipping addresses).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -49,6 +49,11 @@
     {
       "key": "reviewId",
       "value": "65f1b777c4d5e6f7a8b9c777",
+      "type": "string"
+    },
+    {
+      "key": "addressId",
+      "value": "65f1c888c4d5e6f7a8b9c888",
       "type": "string"
     },
     {
@@ -6867,7 +6872,7 @@
       ]
     },
     {
-      "name": "12. Reviews",
+      "name": "12. Reviews (Direct)",
       "description": "Product Reviews CRUD. Reading reviews is public (with `user` auto-populated as `{ _id, name, profileImage }`). Creating a review requires authentication, derives `user` automatically from the JWT token, and enforces a strict 1 review per user per product limit (Zod + MongoDB unique index). Updating and deleting are restricted to the review owner only.",
       "item": [
         {
@@ -7657,7 +7662,1469 @@
       ]
     },
     {
-      "name": "13. Error Scenarios",
+      "name": "13. Nested Routes (Product -> Reviews)",
+      "description": "Nested review routes mounted under `/api/v1/products/:productId/reviews` via `Router({ mergeParams: true })`. The URL `:productId` is always authoritative (overrides `body.product` on POST and `?product=` on GET). Creating, updating, or deleting a review automatically recalculates `ratingsAvg` and `ratingCount` on the product (resetting both to `0` when all reviews are deleted).",
+      "item": [
+        {
+          "name": "Get Reviews of Product (Nested)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/reviews?page=1&limit=10&sort=-createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                },
+                {
+                  "key": "rating[gte]",
+                  "value": "4",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Public — Lists all reviews belonging to `:productId` with auto-populated `user` (`name`, `profileImage`). Query string `?product=` cannot override `:productId`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333/reviews?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333",
+                    "reviews"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1b777c4d5e6f7a8b9c777\",\n      \"product\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"user\": {\n        \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n        \"name\": \"Walid Mohamed\",\n        \"profileImage\": \"https://example.com/users/user-default.jpeg\"\n      },\n      \"rating\": 4.5,\n      \"comment\": \"Great product quality and fast delivery!\",\n      \"createdAt\": \"2026-12-06T10:00:00.000Z\",\n      \"updatedAt\": \"2026-12-06T10:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Review under Product (Nested)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4.5,\n  \"comment\": \"Great product quality and fast delivery!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed roles: `user`, `admin`, `manager`. Send only `rating` and `comment` — `product` is automatically injected from `:productId` and `user` from the JWT token. One review per user per product."
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333",
+                    "reviews"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 4.5,\n  \"comment\": \"Great product quality and fast delivery!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"product\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"rating\": 4.5,\n    \"comment\": \"Great product quality and fast delivery!\",\n    \"_id\": \"65f1b777c4d5e6f7a8b9c777\",\n    \"createdAt\": \"2026-12-06T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Already Reviewed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333",
+                    "reviews"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Duplicate\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"product\",\n      \"message\": \"You have already reviewed this product\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('reviewId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Review under Product (Nested - Owner Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Updated nested review!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed roles: `user`, `admin`, `manager` (**Review Owner Only**). Verifies the review belongs to `:productId` (returns `404` otherwise) and belongs to the logged-in user (returns `403` otherwise). Automatically recalculates `ratingsAvg` & `ratingCount`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333/reviews/65f1b777c4d5e6f7a8b9c777",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333",
+                    "reviews",
+                    "65f1b777c4d5e6f7a8b9c777"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Updated nested review!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1b777c4d5e6f7a8b9c777\",\n    \"product\": \"65f1d333c4d5e6f7a8b9c333\",\n    \"user\": {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Walid Mohamed\",\n      \"profileImage\": \"https://example.com/users/user-default.jpeg\"\n    },\n    \"rating\": 5,\n    \"comment\": \"Updated nested review!\",\n    \"createdAt\": \"2026-12-06T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T12:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found - Review Does Not Belong to Product",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f19999c4d5e6f7a8b9c999/reviews/65f1b777c4d5e6f7a8b9c777",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f19999c4d5e6f7a8b9c999",
+                    "reviews",
+                    "65f1b777c4d5e6f7a8b9c777"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No review found for this id: 65f1b777c4d5e6f7a8b9c777 on product: 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Review under Product (Nested - Owner Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: `user`, `admin`, `manager` (**Review Owner Only**). Deletes the review and automatically recalculates `ratingsAvg` & `ratingCount` (resets both to `0` if last review)."
+          },
+          "response": [
+            {
+              "name": "204 No Content - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/65f1d333c4d5e6f7a8b9c333/reviews/65f1b777c4d5e6f7a8b9c777",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "65f1d333c4d5e6f7a8b9c333",
+                    "reviews",
+                    "65f1b777c4d5e6f7a8b9c777"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "14. Wishlist",
+      "description": "Logged-in user Wishlist endpoints (**role: `user` only**). Send only `Authorization: Bearer {{token}}` — no request body required on any endpoint.",
+      "item": [
+        {
+          "name": "Get My Wishlist [User Only]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wishlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wishlist"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Requires `Authorization: Bearer {{token}}` (no body or params). Returns all wishlisted products populated with `category`, `brand`, `colors`, and `sizes`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Wishlist fetched successfully\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n      \"title\": \"iPhone 16 Pro\",\n      \"slug\": \"iphone-16-pro\",\n      \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n      \"stock\": 25,\n      \"price\": 1199,\n      \"priceAfterDiscount\": 1099,\n      \"sold\": 12,\n      \"imageCover\": \"https://example.com/products/iphone-16-pro.jpeg\",\n      \"ratingsAvg\": 4.5,\n      \"ratingCount\": 12,\n      \"images\": [\n        \"https://example.com/products/iphone-1.jpeg\"\n      ],\n      \"colors\": [\n        {\n          \"_id\": \"65f1e444c4d5e6f7a8b9c444\",\n          \"name\": \"Midnight Red\",\n          \"hexCode\": \"#FF0000\"\n        }\n      ],\n      \"brand\": {\n        \"_id\": \"65f1c222c4d5e6f7a8b9c222\",\n        \"name\": \"Apple\"\n      },\n      \"category\": {\n        \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n        \"name\": \"Electronics\"\n      },\n      \"subcategory\": [\n        \"65f1b111c4d5e6f7a8b9c111\"\n      ],\n      \"sizes\": [\n        {\n          \"_id\": \"65f1f555c4d5e6f7a8b9c555\",\n          \"name\": \"XL\"\n        }\n      ],\n      \"createdAt\": \"2026-11-28T11:00:00.000Z\",\n      \"updatedAt\": \"2026-12-06T12:00:00.000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "200 OK - Empty Wishlist",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Wishlist fetched successfully\",\n  \"results\": 0,\n  \"data\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Non-User Role (Admin/Manager)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are not allowed to access this route\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Toggle Product in Wishlist (Add / Remove) [User Only]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wishlist/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wishlist",
+                "{{productId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Requires `Authorization: Bearer {{token}}`. Pass `productId` in URL params (no JSON body). Atomically removes the product via `$pull` if already in wishlist, or verifies product existence and adds via `$addToSet` if missing."
+          },
+          "response": [
+            {
+              "name": "200 OK - Product Added",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Product added to your wishlist\",\n  \"results\": 1,\n  \"data\": [\n    \"65f1d333c4d5e6f7a8b9c333\"\n  ]\n}"
+            },
+            {
+              "name": "200 OK - Product Removed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist/65f1d333c4d5e6f7a8b9c333",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist",
+                    "65f1d333c4d5e6f7a8b9c333"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"inWishlist\": false,\n  \"message\": \"Product removed from your wishlist\",\n  \"results\": 0,\n  \"data\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Product Does Not Exist",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No product found for this id: 65f19999c4d5e6f7a8b9c999\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Invalid productId (Zod)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"productId\",\n      \"message\": \"Invalid product id format\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Clear My Wishlist [User Only]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wishlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wishlist"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Requires `Authorization: Bearer {{token}}`. Removes all products from the logged-in user wishlist."
+          },
+          "response": [
+            {
+              "name": "200 OK - Cleared",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wishlist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wishlist"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Wishlist cleared successfully\",\n  \"results\": 0,\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "15. Addresses",
+      "description": "Embedded shipping addresses stored inside the User document (**role: `user` only**). Every endpoint requires `Authorization: Bearer {{token}}` and is strictly scoped to the logged-in user.",
+      "item": [
+        {
+          "name": "Get My Addresses [User Only]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Returns all embedded addresses for the logged-in user."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1c888c4d5e6f7a8b9c888\",\n      \"alias\": \"Home\",\n      \"details\": \"15 Tahrir St, Floor 3, Apt 12\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "200 OK - Empty Addresses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 0,\n  \"data\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Non-User Role (Admin/Manager)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are not allowed to access this route\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Address [User Only]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/addresses/{{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses",
+                "{{addressId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Returns a single address belonging to the logged-in user by `:addressId`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/65f1c888c4d5e6f7a8b9c888",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "65f1c888c4d5e6f7a8b9c888"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1c888c4d5e6f7a8b9c888\",\n    \"alias\": \"Home\",\n    \"details\": \"15 Tahrir St, Floor 3, Apt 12\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No address found for this id: 65f19999c4d5e6f7a8b9c999\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Invalid addressId (Zod)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"addressId\",\n      \"message\": \"Invalid address id format\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Address [User Only]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"Home\",\n  \"details\": \"15 Tahrir St, Floor 3, Apt 12\",\n  \"phone\": \"01012345678\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Adds a new embedded address (auto-generates `_id`). `phone` accepts Egyptian and Saudi mobile numbers. `postalCode` is optional. Automatically saves the newly created address `_id` to `{{addressId}}`."
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"alias\": \"Home\",\n  \"details\": \"15 Tahrir St, Floor 3, Apt 12\",\n  \"phone\": \"01012345678\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Address added successfully\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1c888c4d5e6f7a8b9c888\",\n      \"alias\": \"Home\",\n      \"details\": \"15 Tahrir St, Floor 3, Apt 12\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Zod Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"alias\": \"H\",\n  \"details\": \"St\",\n  \"phone\": \"12345\",\n  \"city\": \"C\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"alias\",\n      \"message\": \"Alias must be at least 2 characters\"\n    },\n    {\n      \"path\": \"details\",\n      \"message\": \"Address details must be at least 5 characters\"\n    },\n    {\n      \"path\": \"phone\",\n      \"message\": \"Invalid phone number (only Egyptian and Saudi mobile numbers are accepted)\"\n    },\n    {\n      \"path\": \"city\",\n      \"message\": \"City must be at least 2 characters\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && Array.isArray(jsonData.data) && jsonData.data.length > 0) {",
+                  "    const last = jsonData.data[jsonData.data.length - 1];",
+                  "    if (last && last._id) {",
+                  "      pm.collectionVariables.set('addressId', last._id);",
+                  "    }",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Address [User Only]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/addresses/{{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses",
+                "{{addressId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Removes a specific address by `:addressId` using `$pull`. Returns `404` if not found or does not belong to the logged-in user."
+          },
+          "response": [
+            {
+              "name": "200 OK - Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/65f1c888c4d5e6f7a8b9c888",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "65f1c888c4d5e6f7a8b9c888"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Address removed successfully\",\n  \"results\": 0,\n  \"data\": []\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No address found for this id: 65f19999c4d5e6f7a8b9c999\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Invalid addressId (Zod)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses/invalid-mongo-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses",
+                    "invalid-mongo-id"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"addressId\",\n      \"message\": \"Invalid address id format\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Clear My Addresses [User Only]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Removes all embedded addresses for the logged-in user."
+          },
+          "response": [
+            {
+              "name": "200 OK - Cleared",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addresses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addresses"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Addresses cleared successfully\",\n  \"results\": 0,\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16. Error Scenarios",
       "item": [
         {
           "name": "Unknown Route (404 Not Found)",

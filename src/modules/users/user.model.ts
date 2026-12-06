@@ -1,5 +1,14 @@
-import mongoose, { Schema, type Document } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
+
+export interface IAddress {
+  _id: Types.ObjectId;
+  alias: string;
+  details: string;
+  phone: string;
+  city: string;
+  postalCode?: string;
+}
 
 export interface IUser extends Document {
   name: string;
@@ -17,7 +26,39 @@ export interface IUser extends Document {
   PasswordResetToken?: string;
   PasswordResetTokenExpire?: Date;
   PasswordResetTokenVerify?: boolean;
+  wishlist: Types.ObjectId[];
+  addresses: IAddress[];
 }
+
+const addressSchema = new Schema<IAddress>(
+  {
+    alias: {
+      type: String,
+      trim: true,
+      required: [true, 'Address alias is required']
+    },
+    details: {
+      type: String,
+      trim: true,
+      required: [true, 'Address details are required']
+    },
+    phone: {
+      type: String,
+      trim: true,
+      required: [true, 'Address phone is required']
+    },
+    city: {
+      type: String,
+      trim: true,
+      required: [true, 'City is required']
+    },
+    postalCode: {
+      type: String,
+      trim: true
+    }
+  },
+  { _id: true }
+);
 
 const userSchema = new Schema<IUser>(
   {
@@ -80,6 +121,19 @@ const userSchema = new Schema<IUser>(
     PasswordResetTokenVerify: {
       type: Boolean,
       select: false
+    },
+    wishlist: {
+      type: [
+        {
+          type: Schema.Types.ObjectId,
+          ref: 'Product'
+        }
+      ],
+      default: []
+    },
+    addresses: {
+      type: [addressSchema],
+      default: []
     }
   },
   {

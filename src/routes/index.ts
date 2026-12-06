@@ -1,4 +1,5 @@
 import { type Application } from 'express';
+import { addressRoutes } from '../modules/addresses';
 import { authRoutes } from '../modules/auth';
 import { brandRoutes } from '../modules/brands';
 import { categoryRoutes } from '../modules/categories';
@@ -8,6 +9,7 @@ import { reviewRoutes } from '../modules/reviews';
 import { sizeRoutes } from '../modules/sizes';
 import { subCategoryRoutes } from '../modules/subcategories';
 import { userRoutes } from '../modules/users';
+import { wishlistRoutes } from '../modules/wishlist';
 
 const mountRoutes = (app: Application): void => {
   app.use('/api/v1/categories', categoryRoutes);
@@ -19,6 +21,8 @@ const mountRoutes = (app: Application): void => {
   app.use('/api/v1/users', userRoutes);
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/reviews', reviewRoutes);
+  app.use('/api/v1/wishlist', wishlistRoutes);
+  app.use('/api/v1/addresses', addressRoutes);
 };
 
 export default mountRoutes;
