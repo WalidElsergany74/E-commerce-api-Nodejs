@@ -50,7 +50,6 @@ export const toggleWishlist = async (req: Request, res: Response) => {
   if (removedUser) {
     res.status(200).json({
       status: 'success',
-      inWishlist: false,
       message: 'Product removed from your wishlist',
       results: removedUser.wishlist.length,
       data: removedUser.wishlist
