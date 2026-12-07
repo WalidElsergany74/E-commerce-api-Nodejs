@@ -28,7 +28,7 @@ const brandSchema = new Schema<IBrand>(
 );
 
 const setImageURL = (doc: IBrand) => {
-  if (doc.image) {
+  if (doc.image && !doc.image.startsWith('http')) {
     const imageUrl = `${process.env.BASE_URL}/brands/${doc.image}`;
     doc.image = imageUrl;
   }

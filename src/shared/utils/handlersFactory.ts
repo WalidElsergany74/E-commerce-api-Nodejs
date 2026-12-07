@@ -24,7 +24,10 @@ export const deleteOne = <DocType>(model: Model<DocType>) => {
       throw new AppError(`No document for this id ${id}`, 404);
     }
 
-    res.status(204).send();
+    res.status(200).json({
+      status: 'success',
+      message: `${model.modelName} deleted successfully`
+    });
   };
 };
 

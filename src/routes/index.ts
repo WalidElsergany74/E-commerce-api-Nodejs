@@ -2,6 +2,7 @@ import { type Application } from 'express';
 import { addressRoutes } from '../modules/addresses';
 import { authRoutes } from '../modules/auth';
 import { brandRoutes } from '../modules/brands';
+import { cartRoutes } from '../modules/cart';
 import { categoryRoutes } from '../modules/categories';
 import { colorRoutes } from '../modules/colors';
 import { couponRoutes } from '../modules/coupons';
@@ -25,6 +26,7 @@ const mountRoutes = (app: Application): void => {
   app.use('/api/v1/wishlist', wishlistRoutes);
   app.use('/api/v1/addresses', addressRoutes);
   app.use('/api/v1/coupons', couponRoutes);
+  app.use('/api/v1/cart', cartRoutes);
 };
 
 export default mountRoutes;

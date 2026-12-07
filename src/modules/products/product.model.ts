@@ -124,14 +124,16 @@ productSchema.virtual('reviews', {
 });
 
 const setImageURL = (doc: IProduct) => {
-  if (doc.imageCover) {
+  if (doc.imageCover && !doc.imageCover.startsWith('http')) {
     const imageUrl = `${process.env.BASE_URL}/products/${doc.imageCover}`;
     doc.imageCover = imageUrl;
   }
   if (doc.images) {
     const imagesList: string[] = [];
     doc.images.forEach((image) => {
-      const imageUrl = `${process.env.BASE_URL}/products/${image}`;
+      const imageUrl = image.startsWith('http')
+        ? image
+        : `${process.env.BASE_URL}/products/${image}`;
       imagesList.push(imageUrl);
     });
     doc.images = imagesList;

@@ -27,7 +27,7 @@ const categorySchema = new Schema<ICategory>(
   { timestamps: true }
 );
 const setImageURL = (doc: ICategory) => {
-  if (doc.image) {
+  if (doc.image && !doc.image.startsWith('http')) {
     const imageUrl = `${process.env.BASE_URL}/categories/${doc.image}`;
     doc.image = imageUrl;
   }

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Organized clearly into Catalog (with single-product virtual Reviews populate), Public Auth (Signup / Login / Forgot & Reset Password), Logged-In User Profile (/me - self actions via Bearer token), Users Management (Admin & Manager RBAC permissions), Product Reviews (Direct + Nested under Products, auto-recalculating ratingsAvg & ratingCount), Wishlist (Token-based GET, atomic Toggle by :productId, Clear), and Addresses (Embedded user shipping addresses).",
+    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Includes Catalog, Auth, User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested under Products), Wishlist, Addresses, Coupons (Admin & Manager), and Cart (unified populated responses + lightweight /count + apply-coupon). All DELETE endpoints return HTTP 200 OK with a JSON confirmation message.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -54,6 +54,16 @@
     {
       "key": "addressId",
       "value": "65f1c888c4d5e6f7a8b9c888",
+      "type": "string"
+    },
+    {
+      "key": "couponId",
+      "value": "65f1d999c4d5e6f7a8b9c999",
+      "type": "string"
+    },
+    {
+      "key": "cartItemId",
+      "value": "665fc111c4d5e6f7a8b9c111",
       "type": "string"
     },
     {
@@ -722,7 +732,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -742,12 +752,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Category deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -1334,7 +1349,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -1354,12 +1369,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"subCategory deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -1821,7 +1841,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -1843,12 +1863,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"subCategory deleted successfully\"\n}"
             }
           ]
         }
@@ -2358,7 +2383,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -2378,12 +2403,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Brand deleted successfully\"\n}"
             }
           ]
         }
@@ -3022,7 +3052,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -3042,12 +3072,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Color deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -3628,7 +3663,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -3648,12 +3683,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Size deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -4267,7 +4307,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -4287,12 +4327,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Product deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -6807,7 +6852,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -6827,12 +6872,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"User deleted successfully\"\n}"
             },
             {
               "name": "404 Not Found",
@@ -7564,7 +7614,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -7584,12 +7634,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Review deleted successfully\"\n}"
             },
             {
               "name": "403 Forbidden - Not Review Owner",
@@ -8095,7 +8150,7 @@
           },
           "response": [
             {
-              "name": "204 No Content - Deleted",
+              "name": "200 OK - Deleted",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [
@@ -8117,12 +8172,17 @@
                   ]
                 }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "cookie": [],
-              "body": ""
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Review deleted successfully\"\n}"
             }
           ]
         }
@@ -9124,7 +9184,1249 @@
       ]
     },
     {
-      "name": "16. Error Scenarios",
+      "name": "16. Coupons (Admin & Manager)",
+      "description": "Discount coupons CRUD (**restricted to `admin` and `manager` on ALL routes, including GET**). Coupon `name` is automatically trimmed, uppercased, and enforced unique (Zod 422 + MongoDB unique index). `expire` must be a valid future date, and `discount` is a percentage from `1` to `100`.",
+      "item": [
+        {
+          "name": "Get All Coupons [Admin, Manager]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/coupons?page=1&limit=10&sort=-createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                }
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: `admin`, `manager`. Returns paginated list of all coupons."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"65f1d999c4d5e6f7a8b9c999\",\n      \"name\": \"SAVE20\",\n      \"expire\": \"2027-01-31T23:59:59.000Z\",\n      \"discount\": 20,\n      \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n      \"updatedAt\": \"2026-12-07T10:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Coupon [Admin, Manager]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/coupons/{{couponId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons",
+                "{{couponId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: `admin`, `manager`. Returns a single coupon by ID."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons/65f1d999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons",
+                    "65f1d999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d999c4d5e6f7a8b9c999\",\n    \"name\": \"SAVE20\",\n    \"expire\": \"2027-01-31T23:59:59.000Z\",\n    \"discount\": 20,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons/65f19999c4d5e6f7a8b9c000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons",
+                    "65f19999c4d5e6f7a8b9c000"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Coupon [Admin, Manager]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SAVE20\",\n  \"expire\": \"2027-01-31T23:59:59.000Z\",\n  \"discount\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed roles: `admin`, `manager`. Creates a new coupon (`name` auto-uppercased and unique, `expire` must be in the future, `discount` 1–100). Auto-saves `_id` to `{{couponId}}`."
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"SAVE20\",\n  \"expire\": \"2027-01-31T23:59:59.000Z\",\n  \"discount\": 20\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d999c4d5e6f7a8b9c999\",\n    \"name\": \"SAVE20\",\n    \"expire\": \"2027-01-31T23:59:59.000Z\",\n    \"discount\": 20,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Duplicate Name or Past Date (Zod)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"save20\",\n  \"expire\": \"2020-01-01\",\n  \"discount\": 150\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"expire\",\n      \"message\": \"Expire date must be in the future\"\n    },\n    {\n      \"path\": \"discount\",\n      \"message\": \"Discount cannot exceed 100%\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('couponId', jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Coupon (Partial) [Admin, Manager]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/coupons/{{couponId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons",
+                "{{couponId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discount\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed roles: `admin`, `manager`. Partially updates `name`, `expire`, and/or `discount` (at least one field required)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons/65f1d999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons",
+                    "65f1d999c4d5e6f7a8b9c999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"discount\": 25\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"65f1d999c4d5e6f7a8b9c999\",\n    \"name\": \"SAVE20\",\n    \"expire\": \"2027-01-31T23:59:59.000Z\",\n    \"discount\": 25,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Coupon [Admin, Manager]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/coupons/{{couponId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons",
+                "{{couponId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed roles: `admin`, `manager`. Deletes a coupon and returns `200 OK` with confirmation message."
+          },
+          "response": [
+            {
+              "name": "200 OK - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/coupons/65f1d999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "coupons",
+                    "65f1d999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Coupon deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "17. Cart",
+      "description": "Shopping Cart endpoints (**role: `user` only**). Every mutation (`POST / PUT / DELETE`) returns the exact same **populated cart shape** plus `numOfCartItems` and `totalQuantity` for clean React Query `setQueryData` / optimistic updates. Empty cart returns `200 OK` (no `404`).",
+      "item": [
+        {
+          "name": "Get My Cart [User Only]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Returns logged-in user cart with populated `cart_items.product` (and `category.name`). Returns `200 OK` with empty cart if the user has no cart yet."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Cart fetched successfully\",\n  \"numOfCartItems\": 1,\n  \"totalQuantity\": 2,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [\n      {\n        \"_id\": \"665fc111c4d5e6f7a8b9c111\",\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"price\": 1199,\n          \"priceAfterDiscount\": 1099,\n          \"stock\": 25,\n          \"imageCover\": \"https://example.com/products/iphone-16-pro.jpeg\",\n          \"category\": {\n            \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n            \"name\": \"Electronics\"\n          }\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"totalCartPrice\": 2198,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "200 OK - Empty Cart",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Cart is empty\",\n  \"numOfCartItems\": 0,\n  \"totalQuantity\": 0,\n  \"data\": {\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [],\n    \"totalCartPrice\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Cart Count (Navbar Badge) [User Only]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "count"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Lightweight endpoint for the Navbar badge (`.select(\"cart_items.quantity\").lean()`, no `populate`). Returns zeros if cart is empty."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/count",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "count"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"numOfCartItems\": 1,\n    \"totalQuantity\": 2\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Product to Cart [User Only]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": \"{{productId}}\",\n  \"color\": \"Black\",\n  \"size\": \"256GB\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Adds a product (price is always fetched from DB `priceAfterDiscount ?? price`, never body). Increments `quantity` if the same `product + color + size` already exists. Validates `stock` and resets any active coupon discount. Auto-saves the last item `_id` to `{{cartItemId}}`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Added",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product\": \"65f1d333c4d5e6f7a8b9c333\",\n  \"color\": \"Black\",\n  \"size\": \"256GB\",\n  \"quantity\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Product added to cart successfully\",\n  \"numOfCartItems\": 1,\n  \"totalQuantity\": 2,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [\n      {\n        \"_id\": \"665fc111c4d5e6f7a8b9c111\",\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"price\": 1199,\n          \"priceAfterDiscount\": 1099,\n          \"stock\": 25,\n          \"imageCover\": \"https://example.com/products/iphone-16-pro.jpeg\",\n          \"category\": {\n            \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n            \"name\": \"Electronics\"\n          }\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"totalCartPrice\": 2198,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Exceeds Stock",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product\": \"65f1d333c4d5e6f7a8b9c333\",\n  \"quantity\": 999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Requested quantity exceeds available stock\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  const items = jsonData && jsonData.data && jsonData.data.cart_items;",
+                  "  if (Array.isArray(items) && items.length > 0) {",
+                  "    const last = items[items.length - 1];",
+                  "    if (last && last._id) {",
+                  "      pm.collectionVariables.set('cartItemId', last._id);",
+                  "    }",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apply Coupon on Cart [User Only]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "apply-coupon"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon\": \"SAVE20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Applies an active coupon (`coupon` is automatically trimmed & uppercased by Zod) and sets `totalCartPriceAfterDiscount`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Coupon Applied",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/apply-coupon",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "apply-coupon"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coupon\": \"SAVE20\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Coupon applied successfully\",\n  \"numOfCartItems\": 1,\n  \"totalQuantity\": 2,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [\n      {\n        \"_id\": \"665fc111c4d5e6f7a8b9c111\",\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"price\": 1199,\n          \"priceAfterDiscount\": 1099,\n          \"stock\": 25,\n          \"imageCover\": \"https://example.com/products/iphone-16-pro.jpeg\",\n          \"category\": {\n            \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n            \"name\": \"Electronics\"\n          }\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"totalCartPrice\": 2198,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\",\n    \"totalCartPriceAfterDiscount\": 1758.4\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid or Expired Coupon",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/apply-coupon",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "apply-coupon"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coupon\": \"EXPIRED10\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Coupon is invalid or expired\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Cart Item Quantity [User Only]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/{{cartItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "{{cartItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Replaces item `quantity` (integer >= 1), validates product `stock`, refreshes item `price`, recalculates `totalCartPrice`, and clears any previous coupon discount."
+          },
+          "response": [
+            {
+              "name": "200 OK - Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/665fc111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "665fc111c4d5e6f7a8b9c111"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quantity\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Cart item updated successfully\",\n  \"numOfCartItems\": 1,\n  \"totalQuantity\": 3,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [\n      {\n        \"_id\": \"665fc111c4d5e6f7a8b9c111\",\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"price\": 1199,\n          \"priceAfterDiscount\": 1099,\n          \"stock\": 25,\n          \"imageCover\": \"https://example.com/products/iphone-16-pro.jpeg\",\n          \"category\": {\n            \"_id\": \"65f1a2b3c4d5e6f7a8b9c0d1\",\n            \"name\": \"Electronics\"\n          }\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 3,\n        \"price\": 1099\n      }\n    ],\n    \"totalCartPrice\": 3297,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove Cart Item [User Only]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/{{cartItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "{{cartItemId}}"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Removes a specific item by `:cartItemId` using `$pull`, recalculates `totalCartPrice`, clears previous coupon discount, and returns the updated populated cart."
+          },
+          "response": [
+            {
+              "name": "200 OK - Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/665fc111c4d5e6f7a8b9c111",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "665fc111c4d5e6f7a8b9c111"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Item removed from cart successfully\",\n  \"numOfCartItems\": 0,\n  \"totalQuantity\": 0,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [],\n    \"totalCartPrice\": 0,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart/65f19999c4d5e6f7a8b9c999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart",
+                    "65f19999c4d5e6f7a8b9c999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No cart item found for this id: 65f19999c4d5e6f7a8b9c999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Clear My Cart [User Only]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            },
+            "description": "🔒 Protected — Allowed role: `user` only. Clears all items, sets `totalCartPrice: 0`, unsets `totalCartPriceAfterDiscount`, and returns `200 OK`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Cleared",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Cart cleared successfully\",\n  \"numOfCartItems\": 0,\n  \"totalQuantity\": 0,\n  \"data\": {\n    \"_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"user\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"cart_items\": [],\n    \"totalCartPrice\": 0,\n    \"createdAt\": \"2026-12-07T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:05:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "18. Error Scenarios",
       "item": [
         {
           "name": "Unknown Route (404 Not Found)",

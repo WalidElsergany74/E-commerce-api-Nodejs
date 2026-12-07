@@ -10,6 +10,38 @@ import {
   mongoIdSchema
 } from '../../shared/validations/common.schema';
 
+// Convert FormData string numbers ("100" -> 100) without turning "" into 0
+const numericField = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((val) => {
+    if (val === undefined || val === null) return undefined;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      return trimmed === '' ? undefined : Number(trimmed);
+    }
+    return val;
+  }, schema);
+
+// Normalize FormData single string ("id") or JSON array ('["id"]') into string[]
+const stringArrayField = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((val) => {
+    if (val === undefined || val === null) return undefined;
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return undefined;
+      if (trimmed.startsWith('[')) {
+        try {
+          const parsed: unknown = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return parsed;
+        } catch {
+          return [trimmed];
+        }
+      }
+      return [trimmed];
+    }
+    return val;
+  }, schema);
+
 // القواعد الأساسية لحقول المنتج
 const productFields = z.object({
   title: z
@@ -22,27 +54,38 @@ const productFields = z.object({
     .trim()
     .min(10, 'Product description is too short (min 10 characters)')
     .max(800, 'Product description is too long (max 800 characters)'),
-  stock: z.number().int('Product stock must be an integer').min(0),
-  price: z
-    .number()
-    .min(0, 'Product price must be non-negative')
-    .max(200000, 'Product price must be at most 200000'),
-  priceAfterDiscount: z
-    .number()
-    .min(0, 'Product price after discount must be non-negative')
-    .optional(),
-  sold: z.number().int().min(0).optional(),
+  stock: numericField(
+    z.number().int('Product stock must be an integer').min(0)
+  ),
+  price: numericField(
+    z
+      .number()
+      .min(0, 'Product price must be non-negative')
+      .max(200000, 'Product price must be at most 200000')
+  ),
+  priceAfterDiscount: numericField(
+    z
+      .number()
+      .min(0, 'Product price after discount must be non-negative')
+      .optional()
+  ),
+  sold: numericField(z.number().int().min(0).optional()),
   imageCover: z.string().trim().min(1, 'Product imageCover is required'),
-  ratingsAvg: z.number().min(0).max(5).optional(),
-  ratingCount: z.number().int().min(0).optional(),
+  ratingsAvg: numericField(z.number().min(0).max(5).optional()),
+  ratingCount: numericField(z.number().int().min(0).optional()),
   images: z.array(z.string().trim().min(1)).optional(),
-  colors: z.array(mongoIdSchema('color')).optional(),
-  sizes: z
-    .array(mongoIdSchema('size'))
-    .min(1, 'Product must have at least one size'),
-  brand: mongoIdSchema('brand').optional(),
+  colors: stringArrayField(z.array(mongoIdSchema('color')).optional()),
+  sizes: stringArrayField(
+    z.array(mongoIdSchema('size')).min(1, 'Product must have at least one size')
+  ),
+  brand: z.preprocess(
+    (val) => (typeof val === 'string' && val.trim() === '' ? undefined : val),
+    mongoIdSchema('brand').optional()
+  ),
   category: mongoIdSchema('category'),
-  subcategory: z.array(mongoIdSchema('subcategory')).optional()
+  subcategory: stringArrayField(
+    z.array(mongoIdSchema('subcategory')).optional()
+  )
 });
 
 // فحص العلاقات مع الداتابيز (مشترك بين الإنشاء والتعديل)
