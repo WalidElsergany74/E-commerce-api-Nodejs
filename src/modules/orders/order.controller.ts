@@ -1,0 +1,66 @@
+import { type NextFunction, type Request, type Response } from 'express';
+import { CartModel } from '../cart';
+import { ProductModel } from '../products';
+import AppError from '../../shared/utils/appError';
+import OrderModel from './order.model';
+
+// @desc   Create cash order
+// @route  POST /api/v1/orders
+// @access private (user)
+export const createOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return next(new AppError('Please log in to access this route', 401));
+  }
+
+  // app settings
+  const taxPrice = 0;
+  const shippingPrice = 0;
+
+  // 1. Get cart by user and check if it exists and is not empty
+  const cart = await CartModel.findOne({ user: req.user._id });
+  if (!cart || cart.cart_items.length === 0) {
+    return next(new AppError('No cart for this user or cart is empty', 404));
+  }
+
+  // 2. Check if cart has discount and calculate total order price
+  const cartPrice = cart.totalCartPriceAfterDiscount
+    ? cart.totalCartPriceAfterDiscount
+    : cart.totalCartPrice;
+  const totalOrderPrice = cartPrice + taxPrice + shippingPrice;
+
+  // 3. Create order with default cash payment method
+  const order = await OrderModel.create({
+    user: req.user._id,
+    cart_items: cart.cart_items,
+    shippingAddress: req.body.shippingAddress,
+    taxPrice,
+    shippingPrice,
+    totalOrderPrice,
+    paymentMethodType: 'cash'
+  });
+
+  // 4. Decrement product stock and increment sold count
+  if (order) {
+    const bulkOptions = cart.cart_items.map((item) => ({
+      updateOne: {
+        filter: { _id: item.product },
+        update: { $inc: { stock: -item.quantity, sold: item.quantity } }
+      }
+    }));
+    await ProductModel.bulkWrite(bulkOptions, {});
+
+    // 5. Clear cart
+    await cart.deleteOne();
+  }
+
+  // 6. Send response
+  res.status(201).json({
+    status: 'success',
+    message: 'Order created successfully',
+    data: order
+  });
+};

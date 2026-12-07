@@ -6,6 +6,7 @@ import { cartRoutes } from '../modules/cart';
 import { categoryRoutes } from '../modules/categories';
 import { colorRoutes } from '../modules/colors';
 import { couponRoutes } from '../modules/coupons';
+import { orderRoutes } from '../modules/orders';
 import { productRoutes } from '../modules/products';
 import { reviewRoutes } from '../modules/reviews';
 import { sizeRoutes } from '../modules/sizes';
@@ -27,6 +28,7 @@ const mountRoutes = (app: Application): void => {
   app.use('/api/v1/addresses', addressRoutes);
   app.use('/api/v1/coupons', couponRoutes);
   app.use('/api/v1/cart', cartRoutes);
+  app.use('/api/v1/orders', orderRoutes);
 };
 
 export default mountRoutes;
