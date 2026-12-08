@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import { getBaseUrl } from '../../shared/utils/uploads';
 import bcrypt from 'bcryptjs';
 
 export interface IAddress {
@@ -153,7 +154,8 @@ const userSchema = new Schema<IUser>(
 
 const setImageURL = (doc: IUser) => {
   if (doc.profileImage && !doc.profileImage.startsWith('http')) {
-    const imageUrl = `${process.env.BASE_URL}/users/${doc.profileImage}`;
+    const baseUrl = getBaseUrl();
+    const imageUrl = `${baseUrl}/users/${doc.profileImage}`;
     doc.profileImage = imageUrl;
   }
 };

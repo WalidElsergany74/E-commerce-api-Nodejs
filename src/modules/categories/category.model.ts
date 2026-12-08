@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from 'mongoose';
+import { getBaseUrl } from '../../shared/utils/uploads';
 
 export interface ICategory extends Document {
   name: string;
@@ -28,7 +29,8 @@ const categorySchema = new Schema<ICategory>(
 );
 const setImageURL = (doc: ICategory) => {
   if (doc.image && !doc.image.startsWith('http')) {
-    const imageUrl = `${process.env.BASE_URL}/categories/${doc.image}`;
+    const baseUrl = getBaseUrl();
+    const imageUrl = `${baseUrl}/categories/${doc.image}`;
     doc.image = imageUrl;
   }
 };

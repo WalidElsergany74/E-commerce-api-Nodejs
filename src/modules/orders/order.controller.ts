@@ -6,7 +6,17 @@ import AppError from '../../shared/utils/appError';
 import OrderModel from './order.model';
 import * as factory from '../../shared/utils/handlersFactory';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
+let stripeInstance: Stripe | null = null;
+
+const getStripe = (): Stripe => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new AppError('Stripe secret key is not configured', 500);
+  }
+  if (!stripeInstance) {
+    stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
+  }
+  return stripeInstance;
+};
 
 // @desc   Create cash order
 // @route  POST /api/v1/orders
@@ -192,7 +202,7 @@ export const checkoutSession = async (
     Math.round((cartPrice + taxPrice + shippingPrice) * 100) / 100;
 
   // 3. Create Stripe checkout session
-  const session = await stripe.checkout.sessions.create({
+  const session = await getStripe().checkout.sessions.create({
     line_items: [
       {
         price_data: {

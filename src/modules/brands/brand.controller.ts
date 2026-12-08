@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { v4 as uuidv4 } from 'uuid';
 import BrandModel from './brand.model';
 import { uploadSingleImage } from '../../shared/middlewares/upload.middleware';
+import { getUploadPath } from '../../shared/utils/uploads';
 import * as factory from '../../shared/utils/handlersFactory';
 
 // Upload and Store image
@@ -20,7 +21,7 @@ export const resizeImage = async (
     .resize(600, 600)
     .toFormat('jpeg')
     .jpeg({ quality: 95 })
-    .toFile(`src/uploads/brands/${filename}`);
+    .toFile(getUploadPath('brands', filename));
   // Save image into db
   req.body.image = filename;
   next();

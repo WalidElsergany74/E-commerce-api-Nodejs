@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import sharp from 'sharp';
 import { NextFunction, Request, Response } from 'express';
 import { uploadSingleImage } from '../../shared/middlewares/upload.middleware';
+import { getUploadPath } from '../../shared/utils/uploads';
 
 //  Upload and Store image
 export const uploadCategoryImage = uploadSingleImage('image');
@@ -19,7 +20,7 @@ export const resizeImage = async (
     .resize(600, 600)
     .toFormat('jpeg')
     .jpeg({ quality: 95 })
-    .toFile(`src/uploads/categories/${filename}`);
+    .toFile(getUploadPath('categories', filename));
   // Save image into db
   req.body.image = filename;
   next();

@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from 'mongoose';
+import { getBaseUrl } from '../../shared/utils/uploads';
 
 export interface IBrand extends Document {
   name: string;
@@ -29,7 +30,8 @@ const brandSchema = new Schema<IBrand>(
 
 const setImageURL = (doc: IBrand) => {
   if (doc.image && !doc.image.startsWith('http')) {
-    const imageUrl = `${process.env.BASE_URL}/brands/${doc.image}`;
+    const baseUrl = getBaseUrl();
+    const imageUrl = `${baseUrl}/brands/${doc.image}`;
     doc.image = imageUrl;
   }
 };

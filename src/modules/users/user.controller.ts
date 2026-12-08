@@ -8,6 +8,7 @@ import AppError from '../../shared/utils/appError';
 import bcrypt from 'bcryptjs';
 import slugify from 'slugify';
 import createToken from '../../shared/utils/createToken';
+import { getUploadPath } from '../../shared/utils/uploads';
 
 // Upload and Store image
 export const uploadUserImage = uploadSingleImage('profileImage');
@@ -24,7 +25,7 @@ export const resizeImage = async (
     .resize(600, 600)
     .toFormat('jpeg')
     .jpeg({ quality: 95 })
-    .toFile(`src/uploads/users/${filename}`);
+    .toFile(getUploadPath('users', filename));
   // Save image into db
   req.body.profileImage = filename;
   next();

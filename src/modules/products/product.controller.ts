@@ -3,6 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import sharp from 'sharp';
 import { v4 as uuidv4 } from 'uuid';
 import { uploadMixOfImages } from '../../shared/middlewares/upload.middleware';
+import { getUploadPath } from '../../shared/utils/uploads';
 import * as factory from '../../shared/utils/handlersFactory';
 
 export const uploadProductImages = uploadMixOfImages([
@@ -35,7 +36,7 @@ export const resizeProductImages = async (
       .resize(2000, 1400)
       .toFormat('jpeg')
       .jpeg({ quality: 95 })
-      .toFile(`src/uploads/products/${imageCoverFilename}`);
+      .toFile(getUploadPath('products', imageCoverFilename));
     // Save image into db
     req.body.imageCover = imageCoverFilename;
   }
@@ -50,7 +51,7 @@ export const resizeProductImages = async (
           .resize(2000, 1400)
           .toFormat('jpeg')
           .jpeg({ quality: 95 })
-          .toFile(`src/uploads/products/${imageName}`);
+          .toFile(getUploadPath('products', imageName));
         // Save image into db
         req.body.images.push(imageName);
       })

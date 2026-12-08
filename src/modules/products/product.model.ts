@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import { getBaseUrl } from '../../shared/utils/uploads';
 
 export interface IProduct extends Document {
   title: string;
@@ -124,8 +125,9 @@ productSchema.virtual('reviews', {
 });
 
 const setImageURL = (doc: IProduct) => {
+  const baseUrl = getBaseUrl();
   if (doc.imageCover && !doc.imageCover.startsWith('http')) {
-    const imageUrl = `${process.env.BASE_URL}/products/${doc.imageCover}`;
+    const imageUrl = `${baseUrl}/products/${doc.imageCover}`;
     doc.imageCover = imageUrl;
   }
   if (doc.images) {
@@ -133,7 +135,7 @@ const setImageURL = (doc: IProduct) => {
     doc.images.forEach((image) => {
       const imageUrl = image.startsWith('http')
         ? image
-        : `${process.env.BASE_URL}/products/${image}`;
+        : `${baseUrl}/products/${image}`;
       imagesList.push(imageUrl);
     });
     doc.images = imagesList;
