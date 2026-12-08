@@ -98,3 +98,65 @@ export const getAllOrders = factory.getAll(
 // @route  GET /api/v1/orders/:id
 // @access private (user, admin, manager)
 export const getSingleOrder = factory.getOne(OrderModel, orderPopulateOpt);
+
+// @desc   Update order status to paid
+// @route  PUT /api/v1/orders/:id/paid
+// @access private (admin, manager)
+export const updateOrderToPaid = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const order = await OrderModel.findById(req.params.id);
+  if (!order) {
+    return next(
+      new AppError(`No order found for this id: ${req.params.id}`, 404)
+    );
+  }
+
+  if (order.isPaid) {
+    return next(new AppError('Order is already marked as paid', 400));
+  }
+
+  order.isPaid = true;
+  order.paidAt = new Date();
+  await order.save();
+  await order.populate(orderPopulateOpt);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Order updated to paid successfully',
+    data: order
+  });
+};
+
+// @desc   Update order status to delivered
+// @route  PUT /api/v1/orders/:id/delivered
+// @access private (admin, manager)
+export const updateOrderToDelivered = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const order = await OrderModel.findById(req.params.id);
+  if (!order) {
+    return next(
+      new AppError(`No order found for this id: ${req.params.id}`, 404)
+    );
+  }
+
+  if (order.isDelivered) {
+    return next(new AppError('Order is already marked as delivered', 400));
+  }
+
+  order.isDelivered = true;
+  order.deliveredAt = new Date();
+  await order.save();
+  await order.populate(orderPopulateOpt);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Order updated to delivered successfully',
+    data: order
+  });
+};

@@ -5,7 +5,9 @@ import {
   createOrder,
   filterOrdersForLoggedUser,
   getAllOrders,
-  getSingleOrder
+  getSingleOrder,
+  updateOrderToDelivered,
+  updateOrderToPaid
 } from './order.controller';
 import { createOrderSchema, getOrderSchema } from './order.validation';
 
@@ -30,5 +32,19 @@ router
     filterOrdersForLoggedUser,
     getSingleOrder
   );
+
+router.put(
+  '/:id/paid',
+  allowedTo('admin', 'manager'),
+  validate(getOrderSchema),
+  updateOrderToPaid
+);
+
+router.put(
+  '/:id/delivered',
+  allowedTo('admin', 'manager'),
+  validate(getOrderSchema),
+  updateOrderToDelivered
+);
 
 export default router;
