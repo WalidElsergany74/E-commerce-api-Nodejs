@@ -12,6 +12,7 @@ import mountRoutes from './routes';
 import AppError from './shared/utils/appError';
 import globalError from './shared/middlewares/error.middleware';
 import { getUploadsRoot } from './shared/utils/uploads';
+import { webhookCheckout } from './modules/orders';
 
 const app = express();
 
@@ -27,6 +28,13 @@ app.options(/.*/, cors());
 
 // Compress all responses
 app.use(compression());
+
+// Checkout Webhook (must be BEFORE express.json() so Stripe receives the raw body)
+app.post(
+  '/webhook',
+  express.raw({ type: 'application/json' }),
+  webhookCheckout
+);
 
 // Body parser
 app.use(express.json());

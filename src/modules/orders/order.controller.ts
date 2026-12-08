@@ -1,7 +1,9 @@
 import Stripe from 'stripe';
 import { type NextFunction, type Request, type Response } from 'express';
+import dbConnection from '../../config/database';
 import { CartModel } from '../cart';
 import { ProductModel } from '../products';
+import { UserModel } from '../users';
 import AppError from '../../shared/utils/appError';
 import OrderModel from './order.model';
 import * as factory from '../../shared/utils/handlersFactory';
@@ -229,4 +231,98 @@ export const checkoutSession = async (
     message: 'successfully',
     session
   });
+};
+const createCardOrder = async (
+  session: Stripe.Checkout.Session
+): Promise<void> => {
+  await dbConnection();
+
+  const cartId = session.client_reference_id;
+  if (!cartId) return;
+
+  // 1. Get cart and user
+  const cart = await CartModel.findById(cartId);
+  if (!cart || cart.cart_items.length === 0) return;
+
+  const customerEmail =
+    session.customer_email || session.customer_details?.email;
+  const user = customerEmail
+    ? await UserModel.findOne({ email: customerEmail })
+    : null;
+
+  const shippingAddress = session.metadata
+    ? {
+        details: session.metadata.details,
+        city: session.metadata.city,
+        phone: session.metadata.phone,
+        postalCode: session.metadata.postalCode
+      }
+    : undefined;
+
+  const orderPrice = (session.amount_total ?? 0) / 100;
+
+  // 2. Create order with card payment method
+  const order = await OrderModel.create({
+    user: user ? user._id : cart.user,
+    cart_items: cart.cart_items,
+    shippingAddress,
+    taxPrice: 0,
+    shippingPrice: 0,
+    totalOrderPrice: orderPrice,
+    paymentMethodType: 'card',
+    isPaid: true,
+    paidAt: new Date()
+  });
+
+  // 3. Decrement product stock, increment sold count, and clear cart
+  if (order) {
+    const bulkOptions = cart.cart_items.map((item) => ({
+      updateOne: {
+        filter: { _id: item.product },
+        update: { $inc: { stock: -item.quantity, sold: item.quantity } }
+      }
+    }));
+    await ProductModel.bulkWrite(bulkOptions, {});
+    await cart.deleteOne();
+  }
+};
+
+// @desc   Stripe webhook handler (runs when checkout session is completed)
+// @route  POST /webhook
+// @access public (verified via Stripe signature)
+export const webhookCheckout = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const sig = req.headers['stripe-signature'];
+  const endpointSecret =
+    process.env.STRIPE_WEBHOOK_SECRET_KEY || process.env.STRIPE_WEBHOOK_SECRET;
+
+  if (!sig || typeof sig !== 'string') {
+    res.status(400).send('Webhook Error: Missing stripe-signature header');
+    return;
+  }
+
+  if (!endpointSecret) {
+    res
+      .status(500)
+      .send('Webhook Error: STRIPE_WEBHOOK_SECRET_KEY is not configured');
+    return;
+  }
+
+  let event: Stripe.Event;
+
+  try {
+    event = getStripe().webhooks.constructEvent(req.body, sig, endpointSecret);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    res.status(400).send(`Webhook Error: ${message}`);
+    return;
+  }
+
+  if (event.type === 'checkout.session.completed') {
+    await createCardOrder(event.data.object);
+  }
+
+  res.status(200).json({ received: true });
 };
