@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { allowedTo, protect } from '../auth';
 import validate from '../../shared/middlewares/validate.middleware';
 import {
+  checkoutSession,
   createOrder,
   filterOrdersForLoggedUser,
   getAllOrders,
@@ -14,6 +15,13 @@ import { createOrderSchema, getOrderSchema } from './order.validation';
 const router = Router();
 
 router.use(protect);
+
+router.post(
+  '/checkout',
+  allowedTo('user'),
+  validate(createOrderSchema),
+  checkoutSession
+);
 
 router
   .route('/')

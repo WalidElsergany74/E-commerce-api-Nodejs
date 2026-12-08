@@ -1,8 +1,6 @@
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import dbConnection from './config/database';
 import app from './app';
-
-dotenv.config({ path: '.env' });
 
 // Connect to database
 dbConnection();

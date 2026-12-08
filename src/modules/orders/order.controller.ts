@@ -1,9 +1,12 @@
+import Stripe from 'stripe';
 import { type NextFunction, type Request, type Response } from 'express';
 import { CartModel } from '../cart';
 import { ProductModel } from '../products';
 import AppError from '../../shared/utils/appError';
 import OrderModel from './order.model';
 import * as factory from '../../shared/utils/handlersFactory';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 // @desc   Create cash order
 // @route  POST /api/v1/orders
@@ -158,5 +161,62 @@ export const updateOrderToDelivered = async (
     status: 'success',
     message: 'Order updated to delivered successfully',
     data: order
+  });
+};
+
+// @desc   Create Stripe checkout session
+// @route  POST /api/v1/orders/checkout
+// @access private (user)
+export const checkoutSession = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return next(new AppError('Please log in to access this route', 401));
+  }
+
+  // app settings
+  const taxPrice = 0;
+  const shippingPrice = 0;
+
+  // 1. Get cart by user and check if it exists and is not empty
+  const cart = await CartModel.findOne({ user: req.user._id });
+  if (!cart || cart.cart_items.length === 0) {
+    return next(new AppError('No cart for this user or cart is empty', 404));
+  }
+
+  // 2. Check if cart has discount and calculate total order price
+  const cartPrice = cart.totalCartPriceAfterDiscount ?? cart.totalCartPrice;
+  const totalOrderPrice =
+    Math.round((cartPrice + taxPrice + shippingPrice) * 100) / 100;
+
+  // 3. Create Stripe checkout session
+  const session = await stripe.checkout.sessions.create({
+    line_items: [
+      {
+        price_data: {
+          currency: 'egp',
+          unit_amount: Math.round(totalOrderPrice * 100),
+          product_data: {
+            name: req.user.name
+          }
+        },
+        quantity: 1
+      }
+    ],
+    mode: 'payment',
+    success_url: `${req.protocol}://${req.get('host')}/orders`,
+    cancel_url: `${req.protocol}://${req.get('host')}/cart`,
+    customer_email: req.user.email,
+    client_reference_id: cart._id.toString(),
+    metadata: req.body?.shippingAddress
+  });
+
+  // 4. Send session to response
+  res.status(200).json({
+    status: 'success',
+    message: 'successfully',
+    session
   });
 };
