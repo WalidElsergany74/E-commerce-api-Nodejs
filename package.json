@@ -17,7 +17,9 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "seed:import": "tsx src/scripts/seed/seeder.ts -i",
     "seed:destroy": "tsx src/scripts/seed/seeder.ts -d",
-    "seed:admin": "tsx src/scripts/seed/createAdmin.ts"
+    "seed:admin": "tsx src/scripts/seed/createAdmin.ts",
+    "seed:clothing": "tsx src/scripts/seed/clothingSeeder.ts",
+    "seed:clothing:reset": "tsx src/scripts/seed/clothingSeeder.ts --reset"
   },
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",

@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { phoneSchema } from '../../shared/validations/common.schema';
+import {
+  idParamSchema,
+  phoneSchema
+} from '../../shared/validations/common.schema';
 
 const shippingAddressSchema = z.object({
   details: z
@@ -26,3 +29,5 @@ export const createOrderSchema = z.object({
     shippingAddress: shippingAddressSchema
   })
 });
+
+export const getOrderSchema = idParamSchema('order');

@@ -3,6 +3,7 @@ import { CartModel } from '../cart';
 import { ProductModel } from '../products';
 import AppError from '../../shared/utils/appError';
 import OrderModel from './order.model';
+import * as factory from '../../shared/utils/handlersFactory';
 
 // @desc   Create cash order
 // @route  POST /api/v1/orders
@@ -27,10 +28,9 @@ export const createOrder = async (
   }
 
   // 2. Check if cart has discount and calculate total order price
-  const cartPrice = cart.totalCartPriceAfterDiscount
-    ? cart.totalCartPriceAfterDiscount
-    : cart.totalCartPrice;
-  const totalOrderPrice = cartPrice + taxPrice + shippingPrice;
+  const cartPrice = cart.totalCartPriceAfterDiscount ?? cart.totalCartPrice;
+  const totalOrderPrice =
+    Math.round((cartPrice + taxPrice + shippingPrice) * 100) / 100;
 
   // 3. Create order with default cash payment method
   const order = await OrderModel.create({
@@ -64,3 +64,37 @@ export const createOrder = async (
     data: order
   });
 };
+
+const orderPopulateOpt = [
+  { path: 'user', select: 'name profileImage email phone' },
+  { path: 'cart_items.product', select: 'title imageCover' }
+];
+
+// @desc   Restrict GET /orders to logged-in user's own orders when role is 'user'
+export const filterOrdersForLoggedUser = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  if (!req.user) {
+    return next(new AppError('Please log in to access this route', 401));
+  }
+
+  res.locals.filterObject =
+    req.user.role === 'user' ? { user: req.user._id } : {};
+  next();
+};
+
+// @desc   Get all orders (own orders for user; all orders for admin & manager)
+// @route  GET /api/v1/orders
+// @access private (user, admin, manager)
+export const getAllOrders = factory.getAll(
+  OrderModel,
+  'Orders',
+  orderPopulateOpt
+);
+
+// @desc   Get single order
+// @route  GET /api/v1/orders/:id
+// @access private (user, admin, manager)
+export const getSingleOrder = factory.getOne(OrderModel, orderPopulateOpt);

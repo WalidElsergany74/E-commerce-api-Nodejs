@@ -70,7 +70,8 @@ export const getOne = <DocType>(
 ) => {
   return async (req: Request, res: Response) => {
     const { id } = req.params;
-    let query = model.findById(id);
+    const filter = res.locals.filterObject || {};
+    let query = model.findOne({ ...filter, _id: id });
 
     if (populateOpt) {
       query = query.populate(populateOpt);
