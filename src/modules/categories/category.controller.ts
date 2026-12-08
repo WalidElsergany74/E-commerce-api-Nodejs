@@ -1,6 +1,6 @@
 import CategoryModel from './category.model';
 import * as factory from '../../shared/utils/handlersFactory';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import sharp from 'sharp';
 import { NextFunction, Request, Response } from 'express';
 import { uploadSingleImage } from '../../shared/middlewares/upload.middleware';
@@ -14,7 +14,7 @@ export const resizeImage = async (
   res: Response,
   next: NextFunction
 ) => {
-  const filename = `category-${uuidv4()}-${Date.now()}.jpeg`;
+  const filename = `category-${randomUUID()}-${Date.now()}.jpeg`;
   if (!req.file) return next();
   await sharp(req.file.buffer)
     .resize(600, 600)

@@ -1,7 +1,7 @@
 import ProductModel from './product.model';
 import { NextFunction, Request, Response } from 'express';
 import sharp from 'sharp';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { uploadMixOfImages } from '../../shared/middlewares/upload.middleware';
 import { getUploadPath } from '../../shared/utils/uploads';
 import * as factory from '../../shared/utils/handlersFactory';
@@ -31,7 +31,7 @@ export const resizeProductImages = async (
 
   // 1. processing image cover
   if (files.imageCover) {
-    const imageCoverFilename = `product-${uuidv4()}-${Date.now()}-cover.jpeg`;
+    const imageCoverFilename = `product-${randomUUID()}-${Date.now()}-cover.jpeg`;
     await sharp(files.imageCover[0].buffer)
       .resize(2000, 1400)
       .toFormat('jpeg')
@@ -46,7 +46,7 @@ export const resizeProductImages = async (
     req.body.images = [];
     await Promise.all(
       files.images.map(async (img, index) => {
-        const imageName = `product-${uuidv4()}-${Date.now()}-${index + 1}.jpeg`;
+        const imageName = `product-${randomUUID()}-${Date.now()}-${index + 1}.jpeg`;
         await sharp(img.buffer)
           .resize(2000, 1400)
           .toFormat('jpeg')

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import sharp from 'sharp';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import BrandModel from './brand.model';
 import { uploadSingleImage } from '../../shared/middlewares/upload.middleware';
 import { getUploadPath } from '../../shared/utils/uploads';
@@ -15,7 +15,7 @@ export const resizeImage = async (
   res: Response,
   next: NextFunction
 ) => {
-  const filename = `brand-${uuidv4()}-${Date.now()}.jpeg`;
+  const filename = `brand-${randomUUID()}-${Date.now()}.jpeg`;
   if (!req.file) return next();
   await sharp(req.file.buffer)
     .resize(600, 600)
