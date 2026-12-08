@@ -5,6 +5,8 @@ import express, {
 } from 'express';
 import path from 'path';
 import morgan from 'morgan';
+import cors from 'cors';
+import compression from 'compression';
 import mountRoutes from './routes';
 import AppError from './shared/utils/appError';
 import globalError from './shared/middlewares/error.middleware';
@@ -14,20 +16,12 @@ const app = express();
 // Parse nested query strings like ?price[gte]=100 in Express 5
 app.set('query parser', 'extended');
 
-// CORS middleware for frontend clients
-app.use((req: Request, res: Response, next: NextFunction) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header(
-    'Access-Control-Allow-Methods',
-    'GET, POST, PUT, PATCH, DELETE, OPTIONS'
-  );
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') {
-    res.sendStatus(204);
-    return;
-  }
-  next();
-});
+// Enable other domains to access the API
+app.use(cors());
+app.options(/.*/, cors());
+
+// Compress all responses
+app.use(compression());
 
 // Body parser
 app.use(express.json());
