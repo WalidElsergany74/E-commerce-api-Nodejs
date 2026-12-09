@@ -17,6 +17,7 @@ import globalError from './shared/middlewares/error.middleware';
 import { apiLimiter } from './shared/middlewares/rateLimit.middleware';
 import { xssSanitize } from './shared/middlewares/xss.middleware';
 import { getUploadsRoot } from './shared/utils/uploads';
+import { getOpenApiSpec, renderSwaggerUi } from './docs';
 import { webhookCheckout } from './modules/orders';
 
 const app = express();
@@ -89,9 +90,14 @@ if (process.env.NODE_ENV === 'development') {
 app.get('/', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'success',
-    message: res.__('API_RUNNING')
+    message: res.__('API_RUNNING'),
+    docs: '/api-docs'
   });
 });
+
+// Interactive Swagger UI & raw OpenAPI 3.0.3 specification (outside /api so no DB hit or rate limit)
+app.get('/api-docs.json', getOpenApiSpec);
+app.get('/api-docs', renderSwaggerUi);
 
 // Limit repeated requests to public API routes
 app.use('/api', apiLimiter);

@@ -3,9 +3,11 @@
 A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Express 5**, **TypeScript**, **MongoDB (Mongoose 9)**, **Zod 4**, and **Stripe** — engineered with layered security, image processing, advanced query features, and serverless deployment support on **Vercel**.
 
 - **Live Base URL (Production):** https://e-commerce-api-nodejs-three.vercel.app
+- **Swagger UI (Interactive Docs):** https://e-commerce-api-nodejs-three.vercel.app/api-docs
+- **OpenAPI 3.0.3 JSON Spec:** https://e-commerce-api-nodejs-three.vercel.app/api-docs.json
 - **API Prefix:** `/api/v1`
 - **Health Check:** https://e-commerce-api-nodejs-three.vercel.app/
-- **Local Default:** `http://localhost:8000/api/v1`
+- **Local Default:** `http://localhost:8000/api/v1` (`http://localhost:8000/api-docs`)
 
 ---
 
@@ -104,6 +106,11 @@ E-commerce-api-Nodejs/
 │   ├── config/
 │   │   ├── database.ts                 # Cached Mongoose connection (serverless-safe)
 │   │   └── i18n.ts                     # i18n configuration (ar default, Accept-Language, ?lang=)
+│   ├── docs/                           # Modular OpenAPI 3.0.3 spec & CDN-backed Swagger UI
+│   │   ├── paths/                      # Per-domain endpoint docs (auth, catalog, commerce)
+│   │   ├── components.ts               # Shared bearerAuth scheme, query params, schemas & responses
+│   │   ├── openapi.ts                  # Assembled OpenAPI document with dynamic server origin
+│   │   └── swaggerUi.ts                # /api-docs HTML view (Vercel-safe CDN) & /api-docs.json
 │   ├── routes/
 │   │   └── index.ts                    # Central route mounting (/api/v1/*)
 │   ├── modules/
@@ -306,10 +313,12 @@ Incoming requests pass through the following ordered pipeline in `src/app.ts`:
 
 > **Note:** All `DELETE` routes handled by `handlersFactory` return `200 OK` with a JSON confirmation message.
 
-### Health
+### Health & Docs
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | Public | API health check |
+| `GET` | `/` | Public | API health check (returns `/api-docs` link) |
+| `GET` | `/api-docs` | Public | Interactive Swagger UI (OpenAPI 3.0.3) |
+| `GET` | `/api-docs.json` | Public | Raw OpenAPI 3.0.3 JSON specification |
 
 ### Authentication (`/api/v1/auth`)
 | Method | Endpoint | Access | Description |
