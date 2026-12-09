@@ -10,7 +10,6 @@
   "PAYLOAD_TOO_LARGE": "Request payload is too large (max 50kb)",
   "FILE_TOO_LARGE": "File is too large (max 5MB per image)",
   "ONLY_IMAGES_ALLOWED": "Only images are allowed",
-  "INVALID_CSRF": "Invalid or missing CSRF token",
   "TOO_MANY_REQUESTS": "Too many requests from this IP, please try again after 15 minutes.",
   "TOO_MANY_AUTH_ATTEMPTS": "Too many authentication attempts from this IP, please try again after 15 minutes.",
 

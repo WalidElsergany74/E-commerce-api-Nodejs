@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Supports Arabic (`ar`, default) and English (`en`) via `i18n` (`Accept-Language: {{lang}}` header or `?lang=`). Admin catalog endpoints (Categories, SubCategories, Brands, Colors, Products) accept bilingual `{ en, ar }` payloads (or `name[en]`/`name[ar]` in FormData); pass `?lang=all` on GET requests to retrieve raw `{ en, ar }` objects for admin edit forms. Includes Health & Anti-CSRF Token, Auth (sanitized user responses), Profile (/me), Users Management, Reviews, Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting, NoSQL & XSS Sanitization, HPP, and Error/Security Scenarios.",
+    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Supports Arabic (`ar`, default) and English (`en`) via `i18n` (`Accept-Language: {{lang}}` header or `?lang=`). Admin catalog endpoints (Categories, SubCategories, Brands, Colors, Products) accept bilingual `{ en, ar }` payloads (or `name[en]`/`name[ar]` in FormData); pass `?lang=all` on GET requests to retrieve raw `{ en, ar }` objects for admin edit forms. Includes Health Check, Auth (sanitized user responses), Profile (/me), Users Management, Reviews, Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting, NoSQL & XSS Sanitization, HPP, and Error/Security Scenarios.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -85,22 +85,12 @@
       "key": "orderId",
       "value": "665fd111c4d5e6f7a8b9d111",
       "type": "string"
-    },
-    {
-      "key": "csrfToken",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "csrfHost",
-      "value": "",
-      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "0. Health & Security (CSRF)",
-      "description": "Health check and Anti-CSRF token endpoints. State-changing requests (POST, PUT, PATCH, DELETE) under /api require a valid signed CSRF cookie + x-csrf-token header.",
+      "name": "0. Health Check",
+      "description": "Public health check endpoint to verify the Express API is running.",
       "item": [
         {
           "name": "Health Check (API Status)",
@@ -121,7 +111,7 @@
                 ""
               ]
             },
-            "description": "Public health check endpoint — verifies the Express API is running (works without DB or CSRF)."
+            "description": "Public health check endpoint — verifies the Express API is running (works without DB)."
           },
           "response": [
             {
@@ -155,79 +145,6 @@
               ],
               "cookie": [],
               "body": "{\n  \"status\": \"success\",\n  \"message\": \"E-Commerce API is running\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get Anti-CSRF Token",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/csrf-token",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "csrf-token"
-              ]
-            },
-            "description": "Public safe GET endpoint — issues a signed HMAC-SHA256 Anti-CSRF token, sets the `csrf_token` HttpOnly cookie, and auto-saves `csrfToken` & `csrfCookie` into collection variables."
-          },
-          "response": [
-            {
-              "name": "200 OK - CSRF Token Issued",
-              "originalRequest": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/csrf-token",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "csrf-token"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"success\",\n  \"csrfToken\": \"9f86d081884c7d659a2feaa0c55ad015...a1b2c3d4\"\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  const jsonData = pm.response.json();",
-                  "  if (jsonData && jsonData.csrfToken) {",
-                  "    pm.collectionVariables.set(\"csrfToken\", jsonData.csrfToken);",
-                  "    pm.collectionVariables.set(\"csrfHost\", pm.variables.replaceIn(\"{{hostUrl}}\"));",
-                  "  }",
-                  "}"
-                ]
-              }
             }
           ]
         }
@@ -456,11 +373,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -734,11 +646,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -890,11 +797,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1223,11 +1125,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1381,11 +1278,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1522,11 +1414,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1764,11 +1651,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1928,11 +1810,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2027,11 +1904,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2321,11 +2193,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2490,11 +2357,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2600,11 +2462,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2894,11 +2751,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3097,11 +2949,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3284,11 +3131,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3611,11 +3453,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3769,11 +3606,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3910,11 +3742,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4254,11 +4081,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4412,11 +4234,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4599,11 +4416,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5038,11 +4850,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5192,11 +4999,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5392,11 +5194,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5527,11 +5324,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5662,11 +5454,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5910,11 +5697,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6076,11 +5858,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6239,11 +6016,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6312,11 +6084,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6690,11 +6457,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6873,11 +6635,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7018,11 +6775,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7115,11 +6867,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7224,11 +6971,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7555,11 +7297,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7758,11 +7495,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7991,11 +7723,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -8229,11 +7956,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8393,11 +8115,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8540,11 +8257,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8753,11 +8465,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8925,11 +8632,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9270,11 +8972,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9427,11 +9124,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9566,11 +9258,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9838,11 +9525,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9996,11 +9678,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10091,11 +9768,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10340,11 +10012,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10502,11 +10169,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10647,11 +10309,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10742,11 +10399,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10848,11 +10500,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10939,11 +10586,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -10979,11 +10621,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11029,11 +10666,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11079,11 +10711,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11157,11 +10784,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -11198,11 +10820,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11249,11 +10866,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11456,11 +11068,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -11485,11 +11092,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11524,11 +11126,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11575,11 +11172,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -11604,11 +11196,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11643,11 +11230,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -11700,7 +11282,7 @@
                 "webhook"
               ]
             },
-            "description": "Server-to-Server endpoint called directly by Stripe on `checkout.session.completed`. Exempt from Anti-CSRF (uses raw body + `stripe-signature` verification via `STRIPE_WEBHOOK_SECRET_KEY`).",
+            "description": "Server-to-Server endpoint called directly by Stripe on `checkout.session.completed` (uses raw body + `stripe-signature` verification via `STRIPE_WEBHOOK_SECRET_KEY`).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": \"evt_test_webhook\",\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_a1b2c3d4\",\n      \"amount_total\": 219800,\n      \"customer_email\": \"ahmed@example.com\",\n      \"client_reference_id\": \"665fc999c4d5e6f7a8b9c000\",\n      \"metadata\": {\n        \"details\": \"15 Tahrir Street, Apt 4\",\n        \"phone\": \"01012345678\",\n        \"city\": \"Cairo\",\n        \"postalCode\": \"11511\"\n      }\n    }\n  }\n}",
@@ -11982,11 +11564,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -12034,81 +11611,6 @@
               ],
               "cookie": [],
               "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are not allowed to access this route\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "State-Changing Request Without CSRF Token (403)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "description": "Intentionally omits `x-csrf-token` (skipped by collection Pre-request script because name includes `Without CSRF`) to verify Anti-CSRF protection returns 403.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "403 Forbidden - Missing CSRF Token",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "status": "Forbidden",
-              "code": 403,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json; charset=utf-8"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Invalid or missing CSRF token\"\n}"
             }
           ]
         },
@@ -12173,11 +11675,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -12214,11 +11711,6 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "x-csrf-token",
-                    "value": "{{csrfToken}}",
-                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
                   }
                 ],
                 "url": {
@@ -12258,11 +11750,6 @@
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}",
-                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -12373,40 +11860,10 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// 1) Attach Accept-Language header from collection variable `lang` (default: ar)",
+          "// Attach Accept-Language header from collection variable `lang` (default: ar)",
           "if (!pm.request.headers.has(\"Accept-Language\")) {",
           "  const activeLang = pm.collectionVariables.get(\"lang\") || \"ar\";",
           "  pm.request.headers.upsert({ key: \"Accept-Language\", value: activeLang });",
-          "}",
-          "",
-          "// 2) Auto-fetch & attach Anti-CSRF token on state-changing requests (POST, PUT, PATCH, DELETE)",
-          "const method = pm.request.method.toUpperCase();",
-          "const stateChanging = [\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(method);",
-          "const rawUrl = pm.request.url.toString();",
-          "const reqName = (pm.info && pm.info.requestName ? pm.info.requestName : \"\").toLowerCase();",
-          "const skipCsrf = rawUrl.includes(\"/webhook\") || reqName.includes(\"without csrf\");",
-          "",
-          "if (stateChanging && !skipCsrf) {",
-          "  const currentHost = pm.variables.replaceIn(\"{{hostUrl}}\");",
-          "  const savedToken = pm.collectionVariables.get(\"csrfToken\");",
-          "  const savedHost = pm.collectionVariables.get(\"csrfHost\");",
-          "",
-          "  if (!savedToken || savedHost !== currentHost) {",
-          "    const csrfUrl = pm.variables.replaceIn(\"{{baseUrl}}/csrf-token\");",
-          "    pm.sendRequest({ url: csrfUrl, method: \"GET\" }, function (err, res) {",
-          "      if (!err && res && res.code === 200) {",
-          "        const json = res.json();",
-          "        if (json && json.csrfToken) {",
-          "          pm.collectionVariables.set(\"csrfToken\", json.csrfToken);",
-          "          pm.collectionVariables.set(\"csrfHost\", currentHost);",
-          "          pm.request.headers.upsert({ key: \"x-csrf-token\", value: json.csrfToken });",
-          "          pm.request.headers.upsert({ key: \"Cookie\", value: \"csrf_token=\" + json.csrfToken });",
-          "        }",
-          "      }",
-          "    });",
-          "  } else {",
-          "    pm.request.headers.upsert({ key: \"x-csrf-token\", value: savedToken });",
-          "  }",
           "}"
         ]
       }

@@ -55,13 +55,12 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 - **Stripe Webhook Integration** — Signature-verified `POST /webhook` handling `checkout.session.completed` to automatically create paid card orders (`paymentMethodType: 'card'`, `isPaid: true`).
 
 ### Security Hardening (Layered Defense)
-- **Anti-CSRF Protection** — Stateless **Signed Double-Submit Cookie** (HMAC-SHA256 + `crypto.timingSafeEqual`) enforced strictly on state-changing HTTP methods (`POST`, `PUT`, `PATCH`, `DELETE`), with safe methods (`GET`, `HEAD`, `OPTIONS`) and Stripe `/webhook` excluded.
 - **Rate Limiting** — `express-rate-limit` (`300 req / 15 min` on `/api`, `20 req / 15 min` on authentication routes).
 - **NoSQL Injection Prevention** — `express-mongo-sanitize` strips `$` and `.` operator keys.
 - **XSS Sanitization** — Recursive `xss` middleware sanitizes `req.body`, `req.query`, and `req.params` while keeping password fields untouched before hashing.
 - **HTTP Parameter Pollution (HPP)** — `hpp` with Express 5 `req.query` materialization and a whitelist for legitimate multi-value filter parameters.
 - **Payload Size Limits** — `50kb` max JSON body (`express.json`) and `5MB` max per uploaded image (`multer`).
-- **CORS & Compression** — Credential-aware CORS (`origin: true, credentials: true`) and Gzip response compression (`compression`).
+- **CORS & Compression** — Cross-origin resource sharing (`cors`) and Gzip response compression (`compression`).
 
 ### Architecture & Performance
 - **Strict TypeScript + Zod 4 Validation** — Centralized schema validation returning structured `422 Unprocessable Entity` errors with field paths.
@@ -84,7 +83,7 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 | **Payments** | Stripe (`checkout.sessions` + `webhooks`) |
 | **Email** | Nodemailer (SMTP) |
 | **File Upload & Imaging** | Multer (memory storage), Sharp (resize & JPEG optimization) |
-| **Security Middleware** | `express-rate-limit`, `express-mongo-sanitize`, `xss`, `hpp`, `cookie-parser`, custom HMAC Anti-CSRF |
+| **Security Middleware** | `express-rate-limit`, `express-mongo-sanitize`, `xss`, `hpp` |
 | **Localization (i18n)** | `i18n` (`locales/ar.json`, `locales/en.json`) + `{ en, ar }` catalog localizer |
 | **Utilities & Performance** | `cors`, `compression`, `morgan`, `slugify`, `dotenv` |
 | **Tooling & Quality** | `tsx`, ESLint, Prettier |
@@ -124,7 +123,6 @@ E-commerce-api-Nodejs/
 │   │   └── wishlist/                   # User product wishlist
 │   ├── shared/
 │   │   ├── middlewares/
-│   │   │   ├── csrf.middleware.ts      # Signed Double-Submit Cookie Anti-CSRF
 │   │   │   ├── error.middleware.ts     # Global error handler (Zod, Mongo, JWT, 413, dev/prod)
 │   │   │   ├── rateLimit.middleware.ts # API & Auth rate limiters
 │   │   │   ├── upload.middleware.ts    # Multer memory storage + image filter + 5MB limit
@@ -210,7 +208,6 @@ Copy `.env.example` to `.env` and configure the following keys:
 | `EMAIL_PASSWORD` | For reset | SMTP password / App Password |
 | `STRIPE_SECRET_KEY` | For card pay | Stripe secret API key (`sk_test_...` / `sk_live_...`) |
 | `STRIPE_WEBHOOK_SECRET_KEY` | For webhook | Stripe webhook signing secret (`whsec_...`) — `STRIPE_WEBHOOK_SECRET` is also supported |
-| `CSRF_SECRET` | Optional | Secret key for HMAC-signing Anti-CSRF tokens (falls back to `JWT_SECRET_KEY` if omitted) |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD` | Optional | Admin credentials for seeding scripts |
 
 ---
@@ -291,10 +288,10 @@ The API supports both **Arabic (`ar`, default)** and **English (`en`)** powered 
 Incoming requests pass through the following ordered pipeline in `src/app.ts`:
 
 1. **`trust proxy` (`1`)** — Ensures accurate `req.protocol` (`https`) and client `req.ip` behind Vercel/reverse proxies.
-2. **CORS (`origin: true, credentials: true`)** — Allows cross-origin access while supporting `HttpOnly` CSRF cookies and credentials.
+2. **CORS (`cors`)** — Allows cross-origin requests (authentication uses stateless `Authorization: Bearer` tokens rather than cookies).
 3. **Compression (`compression`)** — Compresses responses with Gzip.
 4. **Stripe Webhook (`POST /webhook`)** — Mounted **before** `express.json()` using `express.raw({ type: 'application/json' })` to preserve the raw buffer required for Stripe signature verification.
-5. **JSON Body Parser (`limit: '50kb'`) & `cookie-parser`** — Rejects oversized JSON payloads with `413 Payload Too Large`.
+5. **JSON Body Parser (`limit: '50kb'`)** — Rejects oversized JSON payloads with `413 Payload Too Large`.
 6. **Express 5 `req.query` Materialization** — Converts Express 5's re-parsing `req.query` getter into a writable property so security middlewares persist mutations.
 7. **NoSQL Injection Protection (`express-mongo-sanitize`)** — Removes object keys starting with `$` or containing `.`.
 8. **XSS Protection (`xss`)** — Sanitizes all string values across `req.body`, `req.query`, and `req.params` (excluding password keys).
@@ -302,23 +299,17 @@ Incoming requests pass through the following ordered pipeline in `src/app.ts`:
 10. **Rate Limiting (`express-rate-limit`)**:
     - `apiLimiter`: **300 requests / 15 minutes** per IP on `/api`.
     - `authLimiter`: **20 requests / 15 minutes** per IP on `/api/v1/auth/{signup,login,forgotpassword,verifyResetPassword,resetPassword}`.
-11. **Anti-CSRF (`csrfProtection`)** — Enforced on `/api` for **state-changing methods only** (`POST`, `PUT`, `PATCH`, `DELETE`):
-    - Call `GET /api/v1/csrf-token` with credentials enabled (`withCredentials: true` / `credentials: 'include'`).
-    - The API sets an `HttpOnly` signed `csrf_token` cookie and returns `{ status: "success", csrfToken }`.
-    - Send `x-csrf-token: <csrfToken>` (or `x-xsrf-token`) on every `POST`, `PUT`, `PATCH`, or `DELETE` request.
-    - When calling `POST`/`PUT`/`PATCH`/`DELETE` from server-side code (e.g., NextAuth `authorize()` or Server Actions), first call `GET /api/v1/csrf-token` and forward both the `Cookie: csrf_token=...` and `x-csrf-token` headers.
 
 ---
 
 ## API Endpoints Reference
 
-> **Note:** All `POST`, `PUT`, `PATCH`, and `DELETE` requests under `/api/v1/*` require the `x-csrf-token` header + matching `csrf_token` cookie. All `DELETE` routes handled by `handlersFactory` return `200 OK` with a JSON confirmation message.
+> **Note:** All `DELETE` routes handled by `handlersFactory` return `200 OK` with a JSON confirmation message.
 
-### Health & Security
+### Health
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Public | API health check |
-| `GET` | `/api/v1/csrf-token` | Public | Issue signed Anti-CSRF token + `HttpOnly` cookie |
 
 ### Authentication (`/api/v1/auth`)
 | Method | Endpoint | Access | Description |
@@ -476,7 +467,7 @@ Centralized in `src/shared/middlewares/error.middleware.ts` (`development` inclu
 | :---: | :--- | :--- |
 | **`400`** | Invalid Mongo ID (`CastError`), duplicate unique field (`11000`), bad business state | `{ "status": "fail", "message": "Duplicate value for name: \"Red\"..." }` |
 | **`401`** | Missing, invalid, or expired JWT / logged out / password changed | `{ "status": "fail", "message": "Invalid token. Please log in again!" }` |
-| **`403`** | Insufficient role, deactivated account, or missing/invalid CSRF token | `{ "status": "fail", "message": "Invalid or missing CSRF token" }` |
+| **`403`** | Insufficient role or deactivated account | `{ "status": "fail", "message": "You are not allowed to access this route" }` |
 | **`404`** | Resource ID or route not found | `{ "status": "fail", "message": "Can't find this URL: /api/v1/..." }` |
 | **`413`** | JSON body > `50kb` or uploaded image > `5MB` | `{ "status": "fail", "message": "Request payload is too large (max 50kb)" }` |
 | **`422`** | Zod validation failure | `{ "status": "fail", "message": "Validation failed", "errors": [{ "path": "...", "message": "..." }] }` |
@@ -487,13 +478,12 @@ Centralized in `src/shared/middlewares/error.middleware.ts` (`development` inclu
 
 ## Postman Collection
 
-Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 102 requests):
+Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 100 requests):
 
 - **Single Host & Language Toggle:** Switch `hostUrl` between `https://e-commerce-api-nodejs-three.vercel.app` and `http://localhost:8000`, and switch `lang` between `ar` (default) and `en` — the collection Pre-request Script automatically injects `Accept-Language: {{lang}}` across all requests.
 - **Bilingual Catalog Bodies & Admin Raw Mode:** `Categories` & `Brands` (`formdata`) use `name[en]` / `name[ar]`; `SubCategories`, `Colors`, and `Products` use `{ en, ar }` JSON objects; includes `GET /products/{{productId}}?lang=all` for Admin edit forms.
-- **Automatic Anti-CSRF:** A collection-level **Pre-request Script** automatically calls `GET /api/v1/csrf-token`, caches `csrfToken` & `csrfCookie` per host, and attaches `x-csrf-token` + `Cookie` headers to all `POST`, `PUT`, `PATCH`, and `DELETE` requests (skipping `/webhook` and the intentional `Without CSRF` 403 test).
 - **Auto-Saved Variables:** Test scripts automatically store `token`, `orderId`, `cartItemId`, and resource IDs.
-- **Saved Examples:** Includes success and error example responses (including sanitized `Sign Up` & `Login` outputs, NoSQL injection, XSS, HPP, CSRF 403, and 413 payload limit tests).
+- **Saved Examples:** Includes success and error example responses (including sanitized `Sign Up` & `Login` outputs, NoSQL injection, XSS, HPP, and 413 payload limit tests).
 
 ---
 

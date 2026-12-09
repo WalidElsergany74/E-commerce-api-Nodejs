@@ -7,7 +7,6 @@ import express, {
 import morgan from 'morgan';
 import cors from 'cors';
 import compression from 'compression';
-import cookieParser from 'cookie-parser';
 import hpp from 'hpp';
 import mongoSanitize from 'express-mongo-sanitize';
 import dbConnection from './config/database';
@@ -16,10 +15,6 @@ import mountRoutes from './routes';
 import AppError from './shared/utils/appError';
 import globalError from './shared/middlewares/error.middleware';
 import { apiLimiter } from './shared/middlewares/rateLimit.middleware';
-import {
-  csrfProtection,
-  getCsrfToken
-} from './shared/middlewares/csrf.middleware';
 import { xssSanitize } from './shared/middlewares/xss.middleware';
 import { getUploadsRoot } from './shared/utils/uploads';
 import { webhookCheckout } from './modules/orders';
@@ -32,13 +27,9 @@ app.set('trust proxy', 1);
 // Parse nested query strings like ?price[gte]=100 in Express 5
 app.set('query parser', 'extended');
 
-// Enable other domains to access the API (with credentials support for CSRF cookies)
-const corsOptions: cors.CorsOptions = {
-  origin: true,
-  credentials: true
-};
-app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
+// Enable other domains to access the API
+app.use(cors());
+app.options(/.*/, cors());
 
 // Compress all responses
 app.use(compression());
@@ -53,9 +44,8 @@ app.post(
   webhookCheckout
 );
 
-// Body parser with max payload size limit (50kb) & cookie parser
+// Body parser with max payload size limit (50kb)
 app.use(express.json({ limit: '50kb' }));
-app.use(cookieParser());
 app.use(express.static(getUploadsRoot()));
 
 // Materialize Express 5 req.query getter so security middlewares can sanitize & mutate it
@@ -105,10 +95,6 @@ app.get('/', (_req: Request, res: Response) => {
 
 // Limit repeated requests to public API routes
 app.use('/api', apiLimiter);
-
-// Issue Anti-CSRF token (safe GET endpoint) & protect state-changing API requests (POST, PUT, PATCH, DELETE)
-app.get('/api/v1/csrf-token', getCsrfToken);
-app.use('/api', csrfProtection);
 
 // Ensure database connection is ready before handling API requests (required on serverless)
 app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
