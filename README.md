@@ -17,15 +17,16 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 4. [Getting Started](#getting-started)
 5. [Environment Variables](#environment-variables)
 6. [Available Scripts](#available-scripts)
-7. [Security Architecture](#security-architecture)
-8. [API Endpoints Reference](#api-endpoints-reference)
-9. [Query Engine (`APIFeatures`)](#query-engine-apifeatures)
-10. [Image Upload & Processing](#image-upload--processing)
-11. [Payments & Stripe Webhooks](#payments--stripe-webhooks)
-12. [Error Handling](#error-handling)
-13. [Postman Collection](#postman-collection)
-14. [Deploying to Vercel](#deploying-to-vercel)
-15. [Author & License](#author--license)
+7. [Localization (i18n — `ar` & `en`)](#localization-i18n--ar--en)
+8. [Security Architecture](#security-architecture)
+9. [API Endpoints Reference](#api-endpoints-reference)
+10. [Query Engine (`APIFeatures`)](#query-engine-apifeatures)
+11. [Image Upload & Processing](#image-upload--processing)
+12. [Payments & Stripe Webhooks](#payments--stripe-webhooks)
+13. [Error Handling](#error-handling)
+14. [Postman Collection](#postman-collection)
+15. [Deploying to Vercel](#deploying-to-vercel)
+16. [Author & License](#author--license)
 
 ---
 
@@ -64,6 +65,7 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 
 ### Architecture & Performance
 - **Strict TypeScript + Zod 4 Validation** — Centralized schema validation returning structured `422 Unprocessable Entity` errors with field paths.
+- **Full Localization (`ar` & `en`)** — Powered by `i18n` (`Accept-Language` header or `?lang=`, defaulting to **`ar`**) for all API messages, errors, and password-reset emails, plus bilingual `{ en, ar }` catalog storage for Categories, SubCategories, Brands, Colors, and Products (with `?lang=all` raw mode for Admin edit forms).
 - **Generic `handlersFactory`** — Reusable CRUD factory (`getAll`, `getOne`, `createOne`, `updateOne`, `deleteOne`) executing parallel `countDocuments` + query fetch via `Promise.all`.
 - **Express 5 Ready** — Extended query parser (`?price[gte]=100`), native async error forwarding, safe wildcard preflight (`/.*/`), and materialized `req.query`.
 - **Vercel Serverless Ready** — `vercel.json` Express preset, cached MongoDB connection across warm invocations, `trust proxy`, lazy Stripe initialization, and strict CommonJS runtime compatibility.
@@ -83,6 +85,7 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 | **Email** | Nodemailer (SMTP) |
 | **File Upload & Imaging** | Multer (memory storage), Sharp (resize & JPEG optimization) |
 | **Security Middleware** | `express-rate-limit`, `express-mongo-sanitize`, `xss`, `hpp`, `cookie-parser`, custom HMAC Anti-CSRF |
+| **Localization (i18n)** | `i18n` (`locales/ar.json`, `locales/en.json`) + `{ en, ar }` catalog localizer |
 | **Utilities & Performance** | `cors`, `compression`, `morgan`, `slugify`, `dotenv` |
 | **Tooling & Quality** | `tsx`, ESLint, Prettier |
 | **Deployment** | Vercel Serverless Functions (Express preset) |
@@ -93,11 +96,15 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 
 ```text
 E-commerce-api-Nodejs/
+├── locales/
+│   ├── ar.json                         # Arabic system messages, errors & email templates (default)
+│   └── en.json                         # English system messages, errors & email templates
 ├── src/
 │   ├── app.ts                          # Express app setup, security stack, routes, error handler
 │   ├── server.ts                       # Local HTTP listener (guarded for Vercel) + default export
 │   ├── config/
-│   │   └── database.ts                 # Cached Mongoose connection (serverless-safe)
+│   │   ├── database.ts                 # Cached Mongoose connection (serverless-safe)
+│   │   └── i18n.ts                     # i18n configuration (ar default, Accept-Language, ?lang=)
 │   ├── routes/
 │   │   └── index.ts                    # Central route mounting (/api/v1/*)
 │   ├── modules/
@@ -127,17 +134,19 @@ E-commerce-api-Nodejs/
 │   │   │   ├── apiFeatures.ts          # Filter, search, sort, fields, pagination
 │   │   │   ├── appError.ts             # Custom operational error class
 │   │   │   ├── createToken.ts          # JWT signer
-│   │   │   ├── handlersFactory.ts      # Generic CRUD controller factory
+│   │   │   ├── handlersFactory.ts      # Generic CRUD controller factory (with auto localization)
+│   │   │   ├── localize.ts             # Mongoose { en, ar } helper & recursive response localizer
 │   │   │   ├── sanitizeData.ts         # User response sanitizer (sanitizeUser)
 │   │   │   ├── sendEmail.ts            # Nodemailer SMTP helper
 │   │   │   └── uploads.ts              # Local & Vercel (/tmp) upload paths + base URL helper
 │   │   └── validations/
-│   │       └── common.schema.ts        # Shared Zod rules (Mongo ID, hex color, EG/SA phones)
+│   │       └── common.schema.ts        # Shared Zod rules (Mongo ID, hex, phone, localizedTextSchema)
 │   ├── scripts/
+│   │   ├── migrations/
+│   │   │   └── migrateLocalized.ts     # Idempotent migration for legacy string fields -> { en, ar }
 │   │   └── seed/                       # Database seeding scripts & sample JSON data
 │   └── uploads/                        # Local uploaded images (brands, categories, products, users)
-├── E-Commerce-API.postman_collection.json  # Complete Postman collection (20 folders, 101 requests)
-├── CSRF_README.md                      # Detailed Anti-CSRF + Next.js / NextAuth integration guide
+├── E-Commerce-API.postman_collection.json  # Complete Postman collection (20 folders, 102 requests)
 ├── vercel.json                         # Vercel Express framework configuration
 ├── tsconfig.json
 ├── .eslintrc.json
@@ -221,6 +230,59 @@ Copy `.env.example` to `.env` and configure the following keys:
 | `npm run seed:destroy` | Remove seeded products from MongoDB |
 | `npm run seed:clothing` | Import full clothing catalog seed data |
 | `npm run seed:clothing:reset` | Reset and re-seed clothing catalog data |
+| `npm run migrate:i18n` | Migrate legacy string catalog fields in MongoDB to `{ en, ar }` & drop legacy `name_1` indexes |
+
+---
+
+## Localization (i18n — `ar` & `en`)
+
+The API supports both **Arabic (`ar`, default)** and **English (`en`)** powered by `i18n` (`src/config/i18n.ts`, `locales/ar.json`, `locales/en.json`):
+
+### Selecting the Response Language
+- **Header (recommended):** `Accept-Language: ar` or `Accept-Language: en` (also supports `ar-EG`, `en-US`, etc.)
+- **Query parameter:** `?lang=ar` or `?lang=en` (`lang` is automatically excluded from MongoDB filters)
+- **Default:** `ar` (Arabic) when no language header/param is sent
+- **Admin Raw Mode (`?lang=all`):** Returns full `{ en, ar }` objects (including populated relations) for pre-filling Admin Dashboard edit forms
+
+### Bilingual Catalog Fields
+| Module | Localized Fields | Unique Index |
+| :--- | :--- | :--- |
+| **Categories** | `name: { en, ar }` | `name.en`, `name.ar` |
+| **SubCategories** | `name: { en, ar }` | `name.en`, `name.ar` |
+| **Brands** | `name: { en, ar }` | `name.en`, `name.ar` |
+| **Colors** | `name: { en, ar }` | `name.en`, `name.ar` |
+| **Products** | `title: { en, ar }`, `description: { en, ar }` | — (`slug` from `en`) |
+
+> `Sizes` remain universal single strings (e.g., `S`, `M`, `L`, `XL`, `42`). All slugs are generated automatically from `en`.
+
+### Example Admin Payloads
+**JSON (`POST /api/v1/colors`):**
+```json
+{
+  "name": { "en": "Navy Blue", "ar": "كحلي" },
+  "hexCode": "#001F3F"
+}
+```
+
+**JSON (`POST /api/v1/products`):**
+```json
+{
+  "title": { "en": "Classic Polo Shirt", "ar": "تيشيرت بولو كلاسيك" },
+  "description": {
+    "en": "100% cotton breathable polo shirt.",
+    "ar": "تيشيرت بولو قطن 100% مريح."
+  }
+}
+```
+
+**`multipart/form-data` (when uploading images for Categories, Brands, or Products):**
+- Send bracket keys: `name[en]=Electronics` and `name[ar]=إلكترونيات`
+- **Or** a JSON string field: `name={"en":"Electronics","ar":"إلكترونيات"}`
+
+### Search, Sorting & Legacy Data
+- **`?keyword=...`** searches **both** `en` and `ar` simultaneously (`title.en`, `title.ar`, `description.en`, `description.ar` on Products; `name.en`, `name.ar`, `slug` on Categories, SubCategories, Brands, and Colors).
+- **`?sort=name` / `?sort=title`** automatically sorts by the active request locale (`name.ar` or `name.en`).
+- Run `npm run migrate:i18n` once to safely migrate any existing plain-string documents in MongoDB to `{ en, ar }`, drop legacy `name_1` indexes, and sync the new `.en`/`.ar` unique indexes (idempotent).
 
 ---
 
@@ -244,7 +306,7 @@ Incoming requests pass through the following ordered pipeline in `src/app.ts`:
     - Call `GET /api/v1/csrf-token` with credentials enabled (`withCredentials: true` / `credentials: 'include'`).
     - The API sets an `HttpOnly` signed `csrf_token` cookie and returns `{ status: "success", csrfToken }`.
     - Send `x-csrf-token: <csrfToken>` (or `x-xsrf-token`) on every `POST`, `PUT`, `PATCH`, or `DELETE` request.
-    - See **[CSRF_README.md](./CSRF_README.md)** for full Frontend integration examples (Next.js App Router, NextAuth `authorize`, Axios interceptors, Server Actions, and third-party cookie rewrites).
+    - When calling `POST`/`PUT`/`PATCH`/`DELETE` from server-side code (e.g., NextAuth `authorize()` or Server Actions), first call `GET /api/v1/csrf-token` and forward both the `Cookie: csrf_token=...` and `x-csrf-token` headers.
 
 ---
 
@@ -425,9 +487,10 @@ Centralized in `src/shared/middlewares/error.middleware.ts` (`development` inclu
 
 ## Postman Collection
 
-Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 101 requests):
+Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 102 requests):
 
-- **Single Host Toggle:** Change the `hostUrl` collection variable between `https://e-commerce-api-nodejs-three.vercel.app` and `http://localhost:8000` (`baseUrl` automatically resolves to `{{hostUrl}}/api/v1`).
+- **Single Host & Language Toggle:** Switch `hostUrl` between `https://e-commerce-api-nodejs-three.vercel.app` and `http://localhost:8000`, and switch `lang` between `ar` (default) and `en` — the collection Pre-request Script automatically injects `Accept-Language: {{lang}}` across all requests.
+- **Bilingual Catalog Bodies & Admin Raw Mode:** `Categories` & `Brands` (`formdata`) use `name[en]` / `name[ar]`; `SubCategories`, `Colors`, and `Products` use `{ en, ar }` JSON objects; includes `GET /products/{{productId}}?lang=all` for Admin edit forms.
 - **Automatic Anti-CSRF:** A collection-level **Pre-request Script** automatically calls `GET /api/v1/csrf-token`, caches `csrfToken` & `csrfCookie` per host, and attaches `x-csrf-token` + `Cookie` headers to all `POST`, `PUT`, `PATCH`, and `DELETE` requests (skipping `/webhook` and the intentional `Without CSRF` 403 test).
 - **Auto-Saved Variables:** Test scripts automatically store `token`, `orderId`, `cartItemId`, and resource IDs.
 - **Saved Examples:** Includes success and error example responses (including sanitized `Sign Up` & `Login` outputs, NoSQL injection, XSS, HPP, CSRF 403, and 413 payload limit tests).

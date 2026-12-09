@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Includes Health & Anti-CSRF Token (Signed Double-Submit Cookie), Catalog, Auth (sanitized user response via sanitizeUser), User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested), Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting (300/15m API, 20/15m Auth), NoSQL Injection Protection (express-mongo-sanitize), XSS Protection (xss), HPP, 50kb Max JSON Payload, Compression, CORS, and Error/Security Scenarios. A collection-level Pre-request Script automatically fetches and attaches the Anti-CSRF token (x-csrf-token + Cookie) on state-changing requests (POST, PUT, PATCH, DELETE).",
+    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Supports Arabic (`ar`, default) and English (`en`) via `i18n` (`Accept-Language: {{lang}}` header or `?lang=`). Admin catalog endpoints (Categories, SubCategories, Brands, Colors, Products) accept bilingual `{ en, ar }` payloads (or `name[en]`/`name[ar]` in FormData); pass `?lang=all` on GET requests to retrieve raw `{ en, ar }` objects for admin edit forms. Includes Health & Anti-CSRF Token, Auth (sanitized user responses), Profile (/me), Users Management, Reviews, Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting, NoSQL & XSS Sanitization, HPP, and Error/Security Scenarios.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,6 +14,11 @@
     {
       "key": "baseUrl",
       "value": "{{hostUrl}}/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "lang",
+      "value": "ar",
       "type": "string"
     },
     {
@@ -481,9 +486,16 @@
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "name",
+                  "key": "name[en]",
                   "value": "Electronics",
-                  "type": "text"
+                  "type": "text",
+                  "description": "Category name in English"
+                },
+                {
+                  "key": "name[ar]",
+                  "value": "إلكترونيات",
+                  "type": "text",
+                  "description": "Category name in Arabic"
                 },
                 {
                   "key": "image",
@@ -753,9 +765,16 @@
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "name",
+                  "key": "name[en]",
                   "value": "Consumer Electronics",
-                  "type": "text"
+                  "type": "text",
+                  "description": "Updated name in English"
+                },
+                {
+                  "key": "name[ar]",
+                  "value": "إلكترونيات استهلاكية",
+                  "type": "text",
+                  "description": "Updated name in Arabic"
                 },
                 {
                   "key": "image",
@@ -1232,7 +1251,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Smartphones\",\n  \"category\": \"{{categoryId}}\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Smartphones\",\n    \"ar\": \"هواتف ذكية\"\n  },\n  \"category\": \"{{categoryId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1391,7 +1410,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mobile Phones\",\n  \"category\": \"{{categoryId}}\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Mobile Phones\",\n    \"ar\": \"موبايلات\"\n  },\n  \"category\": \"{{categoryId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1775,7 +1794,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Smartphones\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Smartphones\",\n    \"ar\": \"هواتف ذكية\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1940,7 +1959,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mobile Phones\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Mobile Phones\",\n    \"ar\": \"موبايلات\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2332,9 +2351,16 @@
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "name",
+                  "key": "name[en]",
                   "value": "Apple",
-                  "type": "text"
+                  "type": "text",
+                  "description": "Brand name in English"
+                },
+                {
+                  "key": "name[ar]",
+                  "value": "أبل",
+                  "type": "text",
+                  "description": "Brand name in Arabic"
                 },
                 {
                   "key": "image",
@@ -2495,9 +2521,16 @@
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "name",
+                  "key": "name[en]",
                   "value": "Apple Inc",
-                  "type": "text"
+                  "type": "text",
+                  "description": "Updated brand name in English"
+                },
+                {
+                  "key": "name[ar]",
+                  "value": "شركة أبل",
+                  "type": "text",
+                  "description": "Updated brand name in Arabic"
                 },
                 {
                   "key": "image",
@@ -2889,7 +2922,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Midnight Red\",\n  \"hexCode\": \"#ff0000\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Midnight Red\",\n    \"ar\": \"أحمر داكن\"\n  },\n  \"hexCode\": \"#ff0000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3093,7 +3126,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Crimson Red\"\n}",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Crimson Red\",\n    \"ar\": \"أحمر قرمزي\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4190,6 +4223,36 @@
           ]
         },
         {
+          "name": "Get Single Product (Admin Raw en/ar - ?lang=all)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}?lang=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Returns raw `{ en, ar }` localized objects (including populated `category` and `colors`) for pre-filling Admin Dashboard edit forms."
+          },
+          "response": []
+        },
+        {
           "name": "Create Product",
           "request": {
             "method": "POST",
@@ -4219,7 +4282,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"iPhone 16 Pro\",\n  \"description\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n  \"stock\": 25,\n  \"price\": 1199,\n  \"priceAfterDiscount\": 1099,\n  \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n  \"images\": [\n    \"https://example.com/images/iphone-1.jpg\"\n  ],\n  \"colors\": [\n    \"{{colorId}}\"\n  ],\n  \"ratingsAvg\": 4.8,\n  \"ratingCount\": 42,\n  \"sold\": 12,\n  \"brand\": \"{{brandId}}\",\n  \"category\": \"{{categoryId}}\",\n  \"subcategory\": [\n    \"{{subCategoryId}}\"\n  ],\n  \"sizes\": [\n    \"{{sizeId}}\"\n  ]\n}",
+              "raw": "{\n  \"title\": {\n    \"en\": \"iPhone 16 Pro\",\n    \"ar\": \"آيفون 16 برو\"\n  },\n  \"description\": {\n    \"en\": \"Latest flagship smartphone with titanium design and pro camera system.\",\n    \"ar\": \"أحدث هاتف رائد بتصميم من التيتانيوم ونظام كاميرات احترافي.\"\n  },\n  \"stock\": 25,\n  \"price\": 1199,\n  \"priceAfterDiscount\": 1099,\n  \"imageCover\": \"https://example.com/images/iphone-16-pro.jpg\",\n  \"images\": [\n    \"https://example.com/images/iphone-1.jpg\"\n  ],\n  \"colors\": [\n    \"{{colorId}}\"\n  ],\n  \"ratingsAvg\": 4.8,\n  \"ratingCount\": 42,\n  \"sold\": 12,\n  \"brand\": \"{{brandId}}\",\n  \"category\": \"{{categoryId}}\",\n  \"subcategory\": [\n    \"{{subCategoryId}}\"\n  ],\n  \"sizes\": [\n    \"{{sizeId}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5058,7 +5121,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"تم إنشاء الحساب بنجاح\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
             },
             {
               "name": "422 Unprocessable Entity - Validation Error (Duplicate Email/Phone)",
@@ -5212,7 +5275,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"تم تسجيل الدخول بنجاح\",\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
             },
             {
               "name": "401 Unauthorized - Incorrect Email or Password",
@@ -12320,6 +12383,12 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "// Attach Accept-Language header from collection variable `lang` (default: ar)",
+          "if (!pm.request.headers.has(\"Accept-Language\")) {",
+          "  const activeLang = pm.collectionVariables.get(\"lang\") || \"ar\";",
+          "  pm.request.headers.upsert({ key: \"Accept-Language\", value: activeLang });",
+          "}",
+          "",
           "const method = pm.request.method.toUpperCase();",
           "const stateChanging = [\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(method);",
           "const rawUrl = pm.request.url.toString();",
