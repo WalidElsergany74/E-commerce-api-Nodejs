@@ -6,7 +6,6 @@ i18n.configure({
   defaultLocale: 'ar',
   directory: path.join(__dirname, '../../locales'),
   header: 'accept-language',
-  queryParameter: 'lang',
   objectNotation: true,
   retryInDefaultLocale: true,
   updateFiles: false,

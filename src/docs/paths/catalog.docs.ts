@@ -508,7 +508,7 @@ export const catalogPaths: OpenApiPaths = {
       tags: ['Products'],
       summary: 'List products with filtering, search, sorting & pagination',
       description:
-        'Supports comparison operators (`gte`, `gt`, `lte`, `lt`), bilingual `?keyword=` search across `en` and `ar`, locale-aware sorting (`?sort=title`, `?sort=-price`), field projection, and `?lang=all` for admin edit forms.',
+        'Supports comparison operators (`gte`, `gt`, `lte`, `lt`), bilingual `?keyword=` search across `en` and `ar`, locale-aware sorting (`?sort=title`, `?sort=-price`), and field projection.',
       parameters: [
         ...listQueryParams,
         {

@@ -51,7 +51,7 @@ export const updateOne = <DocType>(model: Model<DocType>) => {
 
     res.status(200).json({
       status: 'success',
-      data: localizeData(document, res.getLocale(), req.query.lang === 'all')
+      data: localizeData(document, res.getLocale())
     });
   };
 };
@@ -63,7 +63,7 @@ export const createOne = <DocType>(model: Model<DocType>) => {
 
     res.status(201).json({
       status: 'success',
-      data: localizeData(newDoc, res.getLocale(), req.query.lang === 'all')
+      data: localizeData(newDoc, res.getLocale())
     });
   };
 };
@@ -89,7 +89,7 @@ export const getOne = <DocType>(
 
     res.status(200).json({
       status: 'success',
-      data: localizeData(document, res.getLocale(), req.query.lang === 'all')
+      data: localizeData(document, res.getLocale())
     });
   };
 };
@@ -126,7 +126,7 @@ export const getAll = <DocType>(
     res.status(200).json({
       status: 'success',
       results: documents.length,
-      data: localizeData(documents, res.getLocale(), req.query.lang === 'all'),
+      data: localizeData(documents, res.getLocale()),
       pagination: apiFeature.buildPagination(total)
     });
   };

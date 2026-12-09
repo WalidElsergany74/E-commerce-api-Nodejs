@@ -2,10 +2,7 @@ import { type OpenApiRecord } from './types';
 
 export const bearerSecurity = [{ bearerAuth: [] }];
 
-export const langParams = [
-  { $ref: '#/components/parameters/AcceptLanguage' },
-  { $ref: '#/components/parameters/LangQuery' }
-];
+export const langParams = [{ $ref: '#/components/parameters/AcceptLanguage' }];
 
 export const listQueryParams = [
   ...langParams,
@@ -68,16 +65,9 @@ export const components: OpenApiRecord = {
       name: 'Accept-Language',
       in: 'header',
       required: false,
-      description: 'Preferred response locale (defaults to `ar`).',
-      schema: { type: 'string', enum: ['ar', 'en'], default: 'en' }
-    },
-    LangQuery: {
-      name: 'lang',
-      in: 'query',
-      required: false,
       description:
-        'Overrides `Accept-Language`. Pass `all` on catalog GET routes to return raw `{ en, ar }` objects for admin forms.',
-      schema: { type: 'string', enum: ['ar', 'en', 'all'] }
+        'Preferred response language (`ar` or `en`). Defaults to `ar` when omitted.',
+      schema: { type: 'string', enum: ['ar', 'en'], default: 'ar' }
     },
     Page: {
       name: 'page',
@@ -204,12 +194,10 @@ export const components: OpenApiRecord = {
       }
     },
     LocalizedOutput: {
+      type: 'string',
       description:
-        'Resolved string for the active locale (`ar` or `en`), or `{ en, ar }` object when `?lang=all` is supplied.',
-      oneOf: [
-        { type: 'string', example: 'Polos' },
-        { $ref: '#/components/schemas/LocalizedText' }
-      ]
+        'Localized text resolved from the `Accept-Language` header (`ar` or `en`; defaults to `ar`).',
+      example: 'Polos'
     },
     Pagination: {
       type: 'object',

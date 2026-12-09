@@ -34,7 +34,7 @@ const isLocalized = (obj: Record<string, any>): boolean => {
   );
 };
 
-export const localizeData = (data: any, lang = 'ar', raw = false): any => {
+export const localizeData = (data: any, lang = 'ar'): any => {
   if (!data || typeof data !== 'object') return data;
   if (
     data instanceof Date ||
@@ -44,17 +44,17 @@ export const localizeData = (data: any, lang = 'ar', raw = false): any => {
     return data;
   }
   if (Array.isArray(data)) {
-    return data.map((item) => localizeData(item, lang, raw));
+    return data.map((item) => localizeData(item, lang));
   }
 
   const obj = typeof data.toJSON === 'function' ? data.toJSON() : data;
-  if (!raw && isLocalized(obj)) {
+  if (isLocalized(obj)) {
     return obj[lang] || obj.ar || obj.en || '';
   }
 
   const out: Record<string, any> = {};
   for (const key of Object.keys(obj)) {
-    out[key] = localizeData(obj[key], lang, raw);
+    out[key] = localizeData(obj[key], lang);
   }
   return out;
 };

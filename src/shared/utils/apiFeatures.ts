@@ -34,14 +34,7 @@ class APIFeatures {
   // 1) Filter (exact match + gte/gt/lte/lt)
   filter() {
     const queryObj = { ...this.queryString };
-    const excludeFields = [
-      'page',
-      'sort',
-      'limit',
-      'fields',
-      'keyword',
-      'lang'
-    ];
+    const excludeFields = ['page', 'sort', 'limit', 'fields', 'keyword'];
     excludeFields.forEach((field) => delete queryObj[field]);
 
     let queryStr = JSON.stringify(queryObj);

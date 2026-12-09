@@ -150,7 +150,7 @@ export const updateOrderToPaid = async (
   res.status(200).json({
     status: 'success',
     message: res.__('ORDER_PAID_SUCCESS'),
-    data: localizeData(order, res.getLocale(), req.query.lang === 'all')
+    data: localizeData(order, res.getLocale())
   });
 };
 
@@ -184,7 +184,7 @@ export const updateOrderToDelivered = async (
   res.status(200).json({
     status: 'success',
     message: res.__('ORDER_DELIVERED_SUCCESS'),
-    data: localizeData(order, res.getLocale(), req.query.lang === 'all')
+    data: localizeData(order, res.getLocale())
   });
 };
 

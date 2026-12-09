@@ -35,7 +35,7 @@ app.options(/.*/, cors());
 // Compress all responses
 app.use(compression());
 
-// Localization (reads Accept-Language header or ?lang=, defaults to 'ar')
+// Localization (reads Accept-Language header, defaults to 'ar')
 app.use(i18n.init);
 
 // Checkout Webhook (must be BEFORE express.json() so Stripe receives the raw body)

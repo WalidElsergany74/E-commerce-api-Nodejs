@@ -30,7 +30,7 @@ export const getWishlist = async (req: Request, res: Response) => {
     status: 'success',
     message: res.__('WISHLIST_FETCHED'),
     results: user.wishlist.length,
-    data: localizeData(user.wishlist, res.getLocale(), req.query.lang === 'all')
+    data: localizeData(user.wishlist, res.getLocale())
   });
 };
 

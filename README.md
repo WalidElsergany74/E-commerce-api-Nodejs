@@ -66,7 +66,7 @@ A production-ready, modular **E-Commerce REST API** built with **Node.js**, **Ex
 
 ### Architecture & Performance
 - **Strict TypeScript + Zod 4 Validation** — Centralized schema validation returning structured `422 Unprocessable Entity` errors with field paths.
-- **Full Localization (`ar` & `en`)** — Powered by `i18n` (`Accept-Language` header or `?lang=`, defaulting to **`ar`**) for all API messages, errors, and password-reset emails, plus bilingual `{ en, ar }` catalog storage for Categories, SubCategories, Brands, Colors, and Products (with `?lang=all` raw mode for Admin edit forms).
+- **Full Localization (`ar` & `en`)** — Powered by `i18n` strictly via the `Accept-Language` header (`ar` or `en`, defaulting to **`ar`**) for all API messages, errors, password-reset emails, and bilingual `{ en, ar }` catalog storage for Categories, SubCategories, Brands, Colors, and Products.
 - **Generic `handlersFactory`** — Reusable CRUD factory (`getAll`, `getOne`, `createOne`, `updateOne`, `deleteOne`) executing parallel `countDocuments` + query fetch via `Promise.all`.
 - **Express 5 Ready** — Extended query parser (`?price[gte]=100`), native async error forwarding, safe wildcard preflight (`/.*/`), and materialized `req.query`.
 - **Vercel Serverless Ready** — `vercel.json` Express preset, cached MongoDB connection across warm invocations, `trust proxy`, lazy Stripe initialization, and strict CommonJS runtime compatibility.
@@ -105,7 +105,7 @@ E-commerce-api-Nodejs/
 │   ├── server.ts                       # Local HTTP listener (guarded for Vercel) + default export
 │   ├── config/
 │   │   ├── database.ts                 # Cached Mongoose connection (serverless-safe)
-│   │   └── i18n.ts                     # i18n configuration (ar default, Accept-Language, ?lang=)
+│   │   └── i18n.ts                     # i18n configuration (Accept-Language header only, ar default)
 │   ├── docs/                           # Modular OpenAPI 3.0.3 spec & CDN-backed Swagger UI
 │   │   ├── paths/                      # Per-domain endpoint docs (auth, catalog, commerce)
 │   │   ├── components.ts               # Shared bearerAuth scheme, query params, schemas & responses
@@ -243,10 +243,8 @@ Copy `.env.example` to `.env` and configure the following keys:
 The API supports both **Arabic (`ar`, default)** and **English (`en`)** powered by `i18n` (`src/config/i18n.ts`, `locales/ar.json`, `locales/en.json`):
 
 ### Selecting the Response Language
-- **Header (recommended):** `Accept-Language: ar` or `Accept-Language: en` (also supports `ar-EG`, `en-US`, etc.)
-- **Query parameter:** `?lang=ar` or `?lang=en` (`lang` is automatically excluded from MongoDB filters)
-- **Default:** `ar` (Arabic) when no language header/param is sent
-- **Admin Raw Mode (`?lang=all`):** Returns full `{ en, ar }` objects (including populated relations) for pre-filling Admin Dashboard edit forms
+- **Header:** `Accept-Language: ar` or `Accept-Language: en` (also supports `ar-EG`, `en-US`, etc.)
+- **Default:** `ar` (Arabic) when no `Accept-Language` header (or an unsupported language) is sent
 
 ### Bilingual Catalog Fields
 | Module | Localized Fields | Unique Index |
@@ -487,10 +485,10 @@ Centralized in `src/shared/middlewares/error.middleware.ts` (`development` inclu
 
 ## Postman Collection
 
-Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 100 requests):
+Import **`E-Commerce-API.postman_collection.json`** into Postman (20 folders, 99 requests):
 
 - **Single Host & Language Toggle:** Switch `hostUrl` between `https://e-commerce-api-nodejs-three.vercel.app` and `http://localhost:8000`, and switch `lang` between `ar` (default) and `en` — the collection Pre-request Script automatically injects `Accept-Language: {{lang}}` across all requests.
-- **Bilingual Catalog Bodies & Admin Raw Mode:** `Categories` & `Brands` (`formdata`) use `name[en]` / `name[ar]`; `SubCategories`, `Colors`, and `Products` use `{ en, ar }` JSON objects; includes `GET /products/{{productId}}?lang=all` for Admin edit forms.
+- **Bilingual Catalog Bodies:** `Categories` & `Brands` (`formdata`) use `name[en]` / `name[ar]`; `SubCategories`, `Colors`, and `Products` use `{ en, ar }` JSON objects.
 - **Auto-Saved Variables:** Test scripts automatically store `token`, `orderId`, `cartItemId`, and resource IDs.
 - **Saved Examples:** Includes success and error example responses (including sanitized `Sign Up` & `Login` outputs, NoSQL injection, XSS, HPP, and 413 payload limit tests).
 

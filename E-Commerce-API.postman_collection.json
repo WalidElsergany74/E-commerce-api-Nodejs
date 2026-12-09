@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Supports Arabic (`ar`, default) and English (`en`) via `i18n` (`Accept-Language: {{lang}}` header or `?lang=`). Admin catalog endpoints (Categories, SubCategories, Brands, Colors, Products) accept bilingual `{ en, ar }` payloads (or `name[en]`/`name[ar]` in FormData); pass `?lang=all` on GET requests to retrieve raw `{ en, ar }` objects for admin edit forms. Includes Health Check, Auth (sanitized user responses), Profile (/me), Users Management, Reviews, Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting, NoSQL & XSS Sanitization, HPP, and Error/Security Scenarios.",
+    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Supports Arabic (`ar`, default) and English (`en`) via `i18n` using the `Accept-Language: {{lang}}` header. Admin catalog endpoints (Categories, SubCategories, Brands, Colors, Products) accept bilingual `{ en, ar }` payloads (or `name[en]`/`name[ar]` in FormData). Includes Health Check, Auth (sanitized user responses), Profile (/me), Users Management, Reviews, Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting, NoSQL & XSS Sanitization, HPP, and Error/Security Scenarios.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -4038,36 +4038,6 @@
               "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No document for this id 65f19999c4d5e6f7a8b9c999\"\n}"
             }
           ]
-        },
-        {
-          "name": "Get Single Product (Admin Raw en/ar - ?lang=all)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}?lang=all",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "products",
-                "{{productId}}"
-              ],
-              "query": [
-                {
-                  "key": "lang",
-                  "value": "all"
-                }
-              ]
-            },
-            "description": "Returns raw `{ en, ar }` localized objects (including populated `category` and `colors`) for pre-filling Admin Dashboard edit forms."
-          },
-          "response": []
         },
         {
           "name": "Create Product",
