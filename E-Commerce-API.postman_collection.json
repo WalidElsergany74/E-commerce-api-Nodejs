@@ -92,11 +92,6 @@
       "type": "string"
     },
     {
-      "key": "csrfCookie",
-      "value": "",
-      "type": "string"
-    },
-    {
       "key": "csrfHost",
       "value": "",
       "type": "string"
@@ -229,11 +224,6 @@
                   "  if (jsonData && jsonData.csrfToken) {",
                   "    pm.collectionVariables.set(\"csrfToken\", jsonData.csrfToken);",
                   "    pm.collectionVariables.set(\"csrfHost\", pm.variables.replaceIn(\"{{hostUrl}}\"));",
-                  "  }",
-                  "  const setCookie = pm.response.headers.get(\"set-cookie\") || \"\";",
-                  "  const match = setCookie.match(/csrf_token=([^;]+)/);",
-                  "  if (match) {",
-                  "    pm.collectionVariables.set(\"csrfCookie\", \"csrf_token=\" + match[1]);",
                   "  }",
                   "}"
                 ]
@@ -12383,12 +12373,13 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// Attach Accept-Language header from collection variable `lang` (default: ar)",
+          "// 1) Attach Accept-Language header from collection variable `lang` (default: ar)",
           "if (!pm.request.headers.has(\"Accept-Language\")) {",
           "  const activeLang = pm.collectionVariables.get(\"lang\") || \"ar\";",
           "  pm.request.headers.upsert({ key: \"Accept-Language\", value: activeLang });",
           "}",
           "",
+          "// 2) Auto-fetch & attach Anti-CSRF token on state-changing requests (POST, PUT, PATCH, DELETE)",
           "const method = pm.request.method.toUpperCase();",
           "const stateChanging = [\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(method);",
           "const rawUrl = pm.request.url.toString();",
@@ -12398,10 +12389,9 @@
           "if (stateChanging && !skipCsrf) {",
           "  const currentHost = pm.variables.replaceIn(\"{{hostUrl}}\");",
           "  const savedToken = pm.collectionVariables.get(\"csrfToken\");",
-          "  const savedCookie = pm.collectionVariables.get(\"csrfCookie\");",
           "  const savedHost = pm.collectionVariables.get(\"csrfHost\");",
           "",
-          "  if (!savedToken || !savedCookie || savedHost !== currentHost) {",
+          "  if (!savedToken || savedHost !== currentHost) {",
           "    const csrfUrl = pm.variables.replaceIn(\"{{baseUrl}}/csrf-token\");",
           "    pm.sendRequest({ url: csrfUrl, method: \"GET\" }, function (err, res) {",
           "      if (!err && res && res.code === 200) {",
@@ -12410,21 +12400,12 @@
           "          pm.collectionVariables.set(\"csrfToken\", json.csrfToken);",
           "          pm.collectionVariables.set(\"csrfHost\", currentHost);",
           "          pm.request.headers.upsert({ key: \"x-csrf-token\", value: json.csrfToken });",
-          "          const setCookie = res.headers.get(\"set-cookie\") || \"\";",
-          "          const match = setCookie.match(/csrf_token=([^;]+)/);",
-          "          if (match) {",
-          "            const cookieVal = \"csrf_token=\" + match[1];",
-          "            pm.collectionVariables.set(\"csrfCookie\", cookieVal);",
-          "            pm.request.headers.upsert({ key: \"Cookie\", value: cookieVal });",
-          "          }",
+          "          pm.request.headers.upsert({ key: \"Cookie\", value: \"csrf_token=\" + json.csrfToken });",
           "        }",
           "      }",
           "    });",
           "  } else {",
           "    pm.request.headers.upsert({ key: \"x-csrf-token\", value: savedToken });",
-          "    if (!pm.request.headers.has(\"Cookie\")) {",
-          "      pm.request.headers.upsert({ key: \"Cookie\", value: savedCookie });",
-          "    }",
           "  }",
           "}"
         ]
