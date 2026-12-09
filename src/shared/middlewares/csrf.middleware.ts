@@ -66,7 +66,7 @@ export const getCsrfToken = (_req: Request, res: Response): void => {
 // @desc   Verify Signed Double-Submit Cookie Anti-CSRF token on state-changing requests only
 export const csrfProtection = (
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction
 ): void => {
   // Skip safe / read-only HTTP methods (GET, HEAD, OPTIONS)
@@ -84,7 +84,7 @@ export const csrfProtection = (
     !safeEqual(cookieToken, headerToken) ||
     !isValidSignedToken(headerToken)
   ) {
-    return next(new AppError('Invalid or missing CSRF token', 403));
+    return next(new AppError(res.__('INVALID_CSRF'), 403));
   }
 
   next();

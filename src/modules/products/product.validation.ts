@@ -7,6 +7,7 @@ import { SizeModel } from '../sizes';
 import ProductModel from './product.model';
 import {
   idParamSchema,
+  localizedTextSchema,
   mongoIdSchema
 } from '../../shared/validations/common.schema';
 
@@ -44,16 +45,8 @@ const stringArrayField = <T extends z.ZodType>(schema: T) =>
 
 // القواعد الأساسية لحقول المنتج
 const productFields = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(2, 'Product name is too short (min 2 characters)')
-    .max(100, 'Product name is too long (max 100 characters)'),
-  description: z
-    .string()
-    .trim()
-    .min(10, 'Product description is too short (min 10 characters)')
-    .max(800, 'Product description is too long (max 800 characters)'),
+  title: localizedTextSchema('Product name', 2, 120),
+  description: localizedTextSchema('Product description', 10, 1000),
   stock: numericField(
     z.number().int('Product stock must be an integer').min(0)
   ),

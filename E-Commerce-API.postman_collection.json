@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Includes Health & Anti-CSRF Token (Signed Double-Submit Cookie), Catalog, Auth, User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested), Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting (300/15m API, 20/15m Auth), HPP, 50kb Max JSON Payload, Compression, CORS, and Error/Security Scenarios. A collection-level Pre-request Script automatically fetches and attaches the Anti-CSRF token (x-csrf-token + Cookie) on state-changing requests (POST, PUT, PATCH, DELETE).",
+    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Includes Health & Anti-CSRF Token (Signed Double-Submit Cookie), Catalog, Auth (sanitized user response via sanitizeUser), User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested), Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting (300/15m API, 20/15m Auth), NoSQL Injection Protection (express-mongo-sanitize), XSS Protection (xss), HPP, 50kb Max JSON Payload, Compression, CORS, and Error/Security Scenarios. A collection-level Pre-request Script automatically fetches and attaches the Anti-CSRF token (x-csrf-token + Cookie) on state-changing requests (POST, PUT, PATCH, DELETE).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -5058,7 +5058,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
             },
             {
               "name": "422 Unprocessable Entity - Validation Error (Duplicate Email/Phone)",
@@ -5212,7 +5212,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"slug\": \"ahmed-hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\",\n    \"active\": true,\n    \"createdAt\": \"2026-12-01T12:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T12:00:00.000Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+              "body": "{\n  \"data\": {\n    \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@example.com\",\n    \"phone\": \"01098765432\",\n    \"role\": \"user\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
             },
             {
               "name": "401 Unauthorized - Incorrect Email or Password",
@@ -12192,6 +12192,124 @@
               "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Request payload is too large (max 50kb)\"\n}"
             }
           ]
+        },
+        {
+          "name": "NoSQL Injection Attempt - express-mongo-sanitize (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Demonstrates `express-mongo-sanitize`: MongoDB operator `$gt` is stripped before reaching Zod validation and Mongoose, preventing NoSQL injection.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": {\n    \"$gt\": \"\"\n  },\n  \"password\": \"Password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Unprocessable Entity - Operator Stripped & Rejected",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": {\n    \"$gt\": \"\"\n  },\n  \"password\": \"Password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"email\",\n      \"message\": \"Invalid input: expected string, received object\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "XSS Payload Sanitization Check - xss (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?keyword=<script>alert(1)</script>",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "<script>alert(1)</script>"
+                }
+              ]
+            },
+            "description": "Demonstrates `xss` middleware: HTML/script tags in `req.body`, `req.query`, and `req.params` are sanitized automatically (while password fields remain untouched)."
+          },
+          "response": []
         }
       ]
     }

@@ -1,10 +1,14 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
 import { getBaseUrl } from '../../shared/utils/uploads';
+import {
+  localizedField,
+  type LocalizedText
+} from '../../shared/utils/localize';
 
 export interface IProduct extends Document {
-  title: string;
+  title: LocalizedText;
   slug: string;
-  description: string;
+  description: LocalizedText;
   stock: number;
   price: number;
   priceAfterDiscount?: number;
@@ -24,25 +28,14 @@ export interface IProduct extends Document {
 
 const productSchema = new Schema<IProduct>(
   {
-    title: {
-      type: String,
-      required: [true, 'Product name is required'],
-      trim: true,
-      minlength: [2, 'Product name is too short'],
-      maxlength: [100, 'Product name is too long']
-    },
+    title: localizedField(2, 120),
     slug: {
       type: String,
       trim: true,
       required: true,
       lowercase: true
     },
-    description: {
-      type: String,
-      required: [true, 'Product description is required'],
-      minlength: [10, 'Product description is too short'],
-      maxlength: [800, 'Product description is too long']
-    },
+    description: localizedField(10, 1000),
     stock: {
       type: Number,
       required: [true, 'Product stock is required']

@@ -1,8 +1,12 @@
 import mongoose, { Schema, type Document } from 'mongoose';
 import slugify from 'slugify';
+import {
+  localizedField,
+  type LocalizedText
+} from '../../shared/utils/localize';
 
 export interface IColor extends Document {
-  name: string;
+  name: LocalizedText;
   slug?: string;
   hexCode: string;
   createdAt: Date;
@@ -11,14 +15,7 @@ export interface IColor extends Document {
 
 const colorSchema = new Schema<IColor>(
   {
-    name: {
-      type: String,
-      trim: true,
-      unique: true,
-      required: [true, 'Color name is required'],
-      minlength: [2, 'Color name must be 2 characters at least'],
-      maxlength: [32, 'Color name must be equal or less than 32 characters']
-    },
+    name: localizedField(2, 50, true),
     slug: {
       type: String,
       lowercase: true
@@ -41,8 +38,9 @@ const colorSchema = new Schema<IColor>(
 
 // Mongoose 9 pre-save hook (no `next` callback)
 colorSchema.pre('save', function () {
-  if (this.name) {
-    this.slug = slugify(this.name, { lower: true });
+  const source = typeof this.name === 'string' ? this.name : this.name?.en;
+  if (source) {
+    this.slug = slugify(source, { lower: true });
   }
 });
 

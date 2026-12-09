@@ -25,6 +25,8 @@ export const signUp = async (req: Request, res: Response) => {
   const token = createToken(newUser._id);
   // 3. Send response with token
   res.status(201).json({
+    status: 'success',
+    message: res.__('SIGNUP_SUCCESS'),
     data: sanitizeUser(newUser),
     token
   });
@@ -44,20 +46,20 @@ export const login = async (
   );
 
   if (!user || !(await bcrypt.compare(req.body.password, user.password))) {
-    return next(new AppError('Email or password is incorrect', 401));
+    return next(new AppError(res.__('INVALID_CREDENTIALS'), 401));
   }
 
   // 2. block login if account is deactivated
   if (!user.active) {
-    return next(
-      new AppError('Your account is deactivated. Please contact support.', 403)
-    );
+    return next(new AppError(res.__('ACCOUNT_DEACTIVATED'), 403));
   }
 
   // 3. create token
   const token = createToken(user._id);
   // 4. send token
   res.status(200).json({
+    status: 'success',
+    message: res.__('LOGIN_SUCCESS'),
     data: sanitizeUser(user),
     token
   });
@@ -72,14 +74,14 @@ export const logout = async (
   next: NextFunction
 ) => {
   if (!req.user) {
-    return next(new AppError('You are not logged in', 401));
+    return next(new AppError(res.__('NOT_LOGGED_IN'), 401));
   }
   await UserModel.findByIdAndUpdate(req.user._id, {
     logoutAt: new Date()
   });
   res.status(200).json({
     status: 'success',
-    message: 'Logged out successfully'
+    message: res.__('LOGOUT_SUCCESS')
   });
 };
 
@@ -95,7 +97,10 @@ export const forgotPassword = async (
   const user = await UserModel.findOne({ email: req.body.email });
   if (!user) {
     return next(
-      new AppError(`User not found fo this email: ${req.body.email}`, 400)
+      new AppError(
+        res.__('USER_NOT_FOUND_EMAIL', { email: req.body.email }),
+        400
+      )
     );
   }
   // 2. Generate 6-digit random code, hash it with Node crypto, and save to DB
@@ -111,12 +116,14 @@ export const forgotPassword = async (
   await user.save();
 
   // 3. Send the plain `resetCode` to user's email
-  const message = `Hi ${user.name}, \n we received a request to reset password on E-shop Account. \n ${resetCode} \n Enter this code to complete the reset.
-   \n`;
+  const message = res.__('RESET_EMAIL_BODY', {
+    name: user.name,
+    code: resetCode
+  });
   try {
     await sendEmail({
       email: user.email,
-      subject: 'Your password reset code (valid for 10 minutes)',
+      subject: res.__('RESET_EMAIL_SUBJECT'),
       message
     });
   } catch (error) {
@@ -125,16 +132,11 @@ export const forgotPassword = async (
     user.PasswordResetTokenExpire = undefined;
     user.PasswordResetTokenVerify = undefined;
     await user.save();
-    return next(
-      new AppError(
-        'There was an error sending the email. Try again later!',
-        500
-      )
-    );
+    return next(new AppError(res.__('EMAIL_SEND_ERROR'), 500));
   }
   res.status(200).json({
     status: 'success',
-    message: 'Reset code sent to your email'
+    message: res.__('RESET_CODE_SENT')
   });
 };
 
@@ -159,7 +161,7 @@ export const verifyResetCode = async (
   });
   // 2. If user not found or reset code expired, return error
   if (!user) {
-    return next(new AppError('Reset code is invalid or has expired', 400));
+    return next(new AppError(res.__('RESET_CODE_INVALID'), 400));
   }
   // 3. If user found, mark verified and clear token so code cannot be reused
   user.PasswordResetToken = undefined;
@@ -167,7 +169,7 @@ export const verifyResetCode = async (
   await user.save();
   res.status(200).json({
     status: 'success',
-    message: 'Reset code verified successfully'
+    message: res.__('RESET_CODE_VERIFIED')
   });
 };
 
@@ -182,7 +184,10 @@ export const resetPassword = async (
   );
   if (!user) {
     return next(
-      new AppError(`User not found for this email: ${req.body.email}`, 400)
+      new AppError(
+        res.__('USER_NOT_FOUND_EMAIL', { email: req.body.email }),
+        400
+      )
     );
   }
   // 2. Check if reset code is verified and not expired
@@ -191,9 +196,7 @@ export const resetPassword = async (
     !user.PasswordResetTokenExpire ||
     user.PasswordResetTokenExpire <= new Date()
   ) {
-    return next(
-      new AppError('Reset code has not been verified or has expired', 400)
-    );
+    return next(new AppError(res.__('RESET_CODE_NOT_VERIFIED'), 400));
   }
   // 3. Update user's password and clear reset code fields
   user.password = req.body.newPassword;
@@ -205,6 +208,6 @@ export const resetPassword = async (
   // 4. Send response
   res.status(200).json({
     status: 'success',
-    message: 'Password has been reset successfully'
+    message: res.__('PASSWORD_RESET_SUCCESS')
   });
 };

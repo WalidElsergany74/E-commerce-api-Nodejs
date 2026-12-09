@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import CartModel, { type ICart } from './cart.model';
 import { ProductModel } from '../products';
 import AppError from '../../shared/utils/appError';
+import { localizeData } from '../../shared/utils/localize';
 import { CouponModel } from '../coupons';
 import { type ICoupon } from '../coupons/coupon.model';
 
@@ -48,7 +49,7 @@ export const sendCartResponse = async (
     message,
     numOfCartItems: cart.cart_items.length,
     totalQuantity: calcTotalQuantity(cart.cart_items),
-    data: cart
+    data: localizeData(cart, res.getLocale())
   });
 };
 
@@ -62,7 +63,7 @@ export const addProductToCart = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const {
@@ -79,7 +80,7 @@ export const addProductToCart = async (
 
   const productDoc = await ProductModel.findById(product);
   if (!productDoc) {
-    return next(new AppError('Product not found', 404));
+    return next(new AppError(res.__('PRODUCT_NOT_FOUND'), 404));
   }
 
   const itemPrice = productDoc.priceAfterDiscount ?? productDoc.price;
@@ -87,9 +88,7 @@ export const addProductToCart = async (
 
   if (!cart) {
     if (quantity > productDoc.stock) {
-      return next(
-        new AppError('Requested quantity exceeds available stock', 400)
-      );
+      return next(new AppError(res.__('EXCEEDS_STOCK'), 400));
     }
 
     cart = new CartModel({
@@ -116,17 +115,13 @@ export const addProductToCart = async (
     if (existingItem) {
       const newQuantity = existingItem.quantity + quantity;
       if (newQuantity > productDoc.stock) {
-        return next(
-          new AppError('Requested quantity exceeds available stock', 400)
-        );
+        return next(new AppError(res.__('EXCEEDS_STOCK'), 400));
       }
       existingItem.quantity = newQuantity;
       existingItem.price = itemPrice;
     } else {
       if (quantity > productDoc.stock) {
-        return next(
-          new AppError('Requested quantity exceeds available stock', 400)
-        );
+        return next(new AppError(res.__('EXCEEDS_STOCK'), 400));
       }
       cart.cart_items.push({
         _id: new Types.ObjectId(),
@@ -142,7 +137,7 @@ export const addProductToCart = async (
   calcTotalCartPrice(cart);
   await cart.save();
 
-  await sendCartResponse(res, 'Product added to cart successfully', cart);
+  await sendCartResponse(res, res.__('CART_ADDED'), cart);
 };
 
 // @desc   Get logged-in user's cart
@@ -155,7 +150,7 @@ export const getCartUser = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const cart = await CartModel.findOne({ user: userId });
@@ -163,7 +158,7 @@ export const getCartUser = async (
   if (!cart) {
     res.status(200).json({
       status: 'success',
-      message: 'Cart is empty',
+      message: res.__('CART_EMPTY'),
       numOfCartItems: 0,
       totalQuantity: 0,
       data: {
@@ -175,7 +170,7 @@ export const getCartUser = async (
     return;
   }
 
-  await sendCartResponse(res, 'Cart fetched successfully', cart);
+  await sendCartResponse(res, res.__('CART_FETCHED'), cart);
 };
 
 // @desc   Get cart items count for navbar badge (lightweight, no populate)
@@ -188,7 +183,7 @@ export const getCartCount = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const cart = await CartModel.findOne({ user: userId })
@@ -216,7 +211,7 @@ export const removeCartItem = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const { cartItemId } = req.params as { cartItemId: string };
@@ -229,18 +224,14 @@ export const removeCartItem = async (
 
   if (!updatedCart) {
     return next(
-      new AppError(`No cart item found for this id: ${cartItemId}`, 404)
+      new AppError(res.__('CART_ITEM_NOT_FOUND_ID', { id: cartItemId }), 404)
     );
   }
 
   calcTotalCartPrice(updatedCart);
   await updatedCart.save();
 
-  await sendCartResponse(
-    res,
-    'Item removed from cart successfully',
-    updatedCart
-  );
+  await sendCartResponse(res, res.__('CART_ITEM_REMOVED'), updatedCart);
 };
 
 // @desc   Clear logged-in user's cart
@@ -253,7 +244,7 @@ export const clearCart = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const updatedCart = await CartModel.findOneAndUpdate(
@@ -268,7 +259,7 @@ export const clearCart = async (
   if (!updatedCart) {
     res.status(200).json({
       status: 'success',
-      message: 'Cart cleared successfully',
+      message: res.__('CART_CLEARED'),
       numOfCartItems: 0,
       totalQuantity: 0,
       data: {
@@ -280,7 +271,7 @@ export const clearCart = async (
     return;
   }
 
-  await sendCartResponse(res, 'Cart cleared successfully', updatedCart);
+  await sendCartResponse(res, res.__('CART_CLEARED'), updatedCart);
 };
 
 // @desc   Update cart item quantity for logged-in user
@@ -293,7 +284,7 @@ export const updateQuantity = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   const { quantity } = req.body as { quantity: number };
@@ -301,26 +292,24 @@ export const updateQuantity = async (
 
   const cart = await CartModel.findOne({ user: userId });
   if (!cart) {
-    return next(new AppError('There is no cart for this user', 404));
+    return next(new AppError(res.__('NO_CART_FOR_USER'), 404));
   }
 
   const cartItem = cart.cart_items.find(
     (item) => item._id.toString() === cartItemId
   );
   if (!cartItem) {
-    return next(new AppError('There is no cart item for this id', 404));
+    return next(new AppError(res.__('CART_ITEM_NOT_FOUND'), 404));
   }
 
   const productDoc = await ProductModel.findById(cartItem.product).select(
     'stock price priceAfterDiscount'
   );
   if (!productDoc) {
-    return next(new AppError('Product not found', 404));
+    return next(new AppError(res.__('PRODUCT_NOT_FOUND'), 404));
   }
   if (quantity > productDoc.stock) {
-    return next(
-      new AppError('Requested quantity exceeds available stock', 400)
-    );
+    return next(new AppError(res.__('EXCEEDS_STOCK'), 400));
   }
 
   cartItem.quantity = quantity;
@@ -329,7 +318,7 @@ export const updateQuantity = async (
   calcTotalCartPrice(cart);
   await cart.save();
 
-  await sendCartResponse(res, 'Cart item updated successfully', cart);
+  await sendCartResponse(res, res.__('CART_ITEM_UPDATED'), cart);
 };
 
 // @desc   Apply coupon on logged-in user's cart
@@ -342,10 +331,9 @@ export const applyCouponCart = async (
 ) => {
   const userId = req.user?._id;
   if (!userId) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
-  // Matches `coupon` in applyCouponSchema (already trimmed & uppercased by Zod)
   const { coupon: couponName } = req.body as { coupon: string };
   const coupon = await CouponModel.findOne({
     name: couponName,
@@ -353,16 +341,16 @@ export const applyCouponCart = async (
   });
 
   if (!coupon) {
-    return next(new AppError('Coupon is invalid or expired', 400));
+    return next(new AppError(res.__('COUPON_INVALID'), 400));
   }
 
   const cart = await CartModel.findOne({ user: userId });
   if (!cart || cart.cart_items.length === 0) {
-    return next(new AppError('Your cart is empty', 400));
+    return next(new AppError(res.__('YOUR_CART_EMPTY'), 400));
   }
 
   calcTotalCartPrice(cart, coupon);
   await cart.save();
 
-  await sendCartResponse(res, 'Coupon applied successfully', cart);
+  await sendCartResponse(res, res.__('COUPON_APPLIED'), cart);
 };

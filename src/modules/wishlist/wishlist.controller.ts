@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import { UserModel } from '../users';
 import { ProductModel } from '../products';
 import AppError from '../../shared/utils/appError';
+import { localizeData } from '../../shared/utils/localize';
 
 const wishlistPopulateOpt = {
   path: 'wishlist',
@@ -22,14 +23,14 @@ export const getWishlist = async (req: Request, res: Response) => {
     .populate(wishlistPopulateOpt);
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(200).json({
     status: 'success',
-    message: 'Wishlist fetched successfully',
+    message: res.__('WISHLIST_FETCHED'),
     results: user.wishlist.length,
-    data: user.wishlist
+    data: localizeData(user.wishlist, res.getLocale(), req.query.lang === 'all')
   });
 };
 
@@ -40,7 +41,6 @@ export const toggleWishlist = async (req: Request, res: Response) => {
   const userId = req.user?._id;
   const { productId } = req.params as { productId: string };
 
-  // 1) Atomic remove if product is already in wishlist
   const removedUser = await UserModel.findOneAndUpdate(
     { _id: userId, wishlist: productId },
     { $pull: { wishlist: productId } },
@@ -50,20 +50,18 @@ export const toggleWishlist = async (req: Request, res: Response) => {
   if (removedUser) {
     res.status(200).json({
       status: 'success',
-      message: 'Product removed from your wishlist',
+      message: res.__('WISHLIST_REMOVED'),
       results: removedUser.wishlist.length,
       data: removedUser.wishlist
     });
     return;
   }
 
-  // 2) Verify product exists before adding
   const productExists = await ProductModel.exists({ _id: productId });
   if (!productExists) {
-    throw new AppError(`No product found for this id: ${productId}`, 404);
+    throw new AppError(res.__('PRODUCT_NOT_FOUND_ID', { id: productId }), 404);
   }
 
-  // 3) Atomic add ($addToSet prevents duplicates under concurrent requests)
   const addedUser = await UserModel.findByIdAndUpdate(
     userId,
     { $addToSet: { wishlist: productId } },
@@ -71,12 +69,12 @@ export const toggleWishlist = async (req: Request, res: Response) => {
   ).select('wishlist');
 
   if (!addedUser) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(200).json({
     status: 'success',
-    message: 'Product added to your wishlist',
+    message: res.__('WISHLIST_ADDED'),
     results: addedUser.wishlist.length,
     data: addedUser.wishlist
   });
@@ -93,12 +91,12 @@ export const clearWishlist = async (req: Request, res: Response) => {
   ).select('wishlist');
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(200).json({
     status: 'success',
-    message: 'Wishlist cleared successfully',
+    message: res.__('WISHLIST_CLEARED'),
     results: 0,
     data: []
   });

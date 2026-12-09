@@ -2,16 +2,13 @@ import { z } from 'zod';
 import CategoryModel from '../categories/category.model';
 import {
   idParamSchema,
+  localizedTextSchema,
   mongoIdSchema
 } from '../../shared/validations/common.schema';
 
 const subCategoryBodySchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, 'SubCategory name is too short (min 2 characters)')
-      .max(32, 'SubCategory name is too long (max 32 characters)'),
+    name: localizedTextSchema('SubCategory name', 2, 50),
     category: mongoIdSchema('category')
   })
   .superRefine(async (body, ctx) => {

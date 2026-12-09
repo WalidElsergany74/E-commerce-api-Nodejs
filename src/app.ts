@@ -11,6 +11,7 @@ import cookieParser from 'cookie-parser';
 import hpp from 'hpp';
 import mongoSanitize from 'express-mongo-sanitize';
 import dbConnection from './config/database';
+import i18n from './config/i18n';
 import mountRoutes from './routes';
 import AppError from './shared/utils/appError';
 import globalError from './shared/middlewares/error.middleware';
@@ -41,6 +42,9 @@ app.options(/.*/, cors(corsOptions));
 
 // Compress all responses
 app.use(compression());
+
+// Localization (reads Accept-Language header or ?lang=, defaults to 'ar')
+app.use(i18n.init);
 
 // Checkout Webhook (must be BEFORE express.json() so Stripe receives the raw body)
 app.post(
@@ -95,7 +99,7 @@ if (process.env.NODE_ENV === 'development') {
 app.get('/', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'success',
-    message: 'E-Commerce API is running'
+    message: res.__('API_RUNNING')
   });
 });
 
@@ -120,8 +124,8 @@ app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
 mountRoutes(app);
 
 // Unknown Routes -> 404
-app.use((req: Request, _res: Response, next: NextFunction) => {
-  next(new AppError(`Can't find this URL: ${req.originalUrl}`, 404));
+app.use((req: Request, res: Response, next: NextFunction) => {
+  next(new AppError(res.__('ROUTE_NOT_FOUND', { url: req.originalUrl }), 404));
 });
 
 // Global Error Handling Middleware

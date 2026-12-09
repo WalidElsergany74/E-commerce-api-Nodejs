@@ -3,37 +3,41 @@ import { Model, PopulateOptions } from 'mongoose';
 import slugify from 'slugify';
 import AppError from './appError';
 import APIFeatures from './apiFeatures';
+import { localizeData } from './localize';
 
-// Helper بسيط لتوليد الـ slug لو فيه title أو name (البيانات متحققة مسبقاً عبر Zod)
 export const addSlug = (body: Record<string, any>): any => {
   const data = { ...body };
-  if (data.title) {
-    data.slug = slugify(data.title, { lower: true });
-  } else if (data.name) {
-    data.slug = slugify(data.name, { lower: true });
+  const title = typeof data.title === 'object' ? data.title?.en : data.title;
+  const name = typeof data.name === 'object' ? data.name?.en : data.name;
+
+  if (title) {
+    data.slug = slugify(title, { lower: true });
+  } else if (name) {
+    data.slug = slugify(name, { lower: true });
   }
   return data;
 };
 
 export const deleteOne = <DocType>(model: Model<DocType>) => {
   return async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const document = await model.findByIdAndDelete(id);
 
     if (!document) {
-      throw new AppError(`No document for this id ${id}`, 404);
+      throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id }), 404);
     }
 
+    const resource = res.__(`MODELS.${model.modelName}`);
     res.status(200).json({
       status: 'success',
-      message: `${model.modelName} deleted successfully`
+      message: res.__('DELETED_SUCCESS', { resource })
     });
   };
 };
 
 export const updateOne = <DocType>(model: Model<DocType>) => {
   return async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const body = addSlug(req.body);
 
     const document = await model.findByIdAndUpdate(id, body, {
@@ -42,12 +46,12 @@ export const updateOne = <DocType>(model: Model<DocType>) => {
     });
 
     if (!document) {
-      throw new AppError(`No document for this id ${id}`, 404);
+      throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id }), 404);
     }
 
     res.status(200).json({
       status: 'success',
-      data: document
+      data: localizeData(document, res.getLocale(), req.query.lang === 'all')
     });
   };
 };
@@ -59,7 +63,7 @@ export const createOne = <DocType>(model: Model<DocType>) => {
 
     res.status(201).json({
       status: 'success',
-      data: newDoc
+      data: localizeData(newDoc, res.getLocale(), req.query.lang === 'all')
     });
   };
 };
@@ -69,7 +73,7 @@ export const getOne = <DocType>(
   populateOpt?: PopulateOptions | PopulateOptions[]
 ) => {
   return async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const filter = res.locals.filterObject || {};
     let query = model.findOne({ ...filter, _id: id });
 
@@ -80,12 +84,12 @@ export const getOne = <DocType>(
     const document = await query;
 
     if (!document) {
-      throw new AppError(`No document for this id ${id}`, 404);
+      throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id }), 404);
     }
 
     res.status(200).json({
       status: 'success',
-      data: document
+      data: localizeData(document, res.getLocale(), req.query.lang === 'all')
     });
   };
 };
@@ -102,20 +106,18 @@ export const getAll = <DocType>(
       .filter()
       .search(modelName);
 
-    // منع الـ query string من تغيير :categoryId في الـ Nested Route
     if (Object.keys(filter).length > 0) {
       apiFeature.mongooseQuery = apiFeature.mongooseQuery.find(filter);
     }
 
     const finalFilter = apiFeature.mongooseQuery.getFilter();
 
-    apiFeature.pagination().sort().limitFields();
+    apiFeature.pagination().sort(modelName, res.getLocale()).limitFields();
 
     if (populateOpt) {
       apiFeature.mongooseQuery = apiFeature.mongooseQuery.populate(populateOpt);
     }
 
-    // تشغيل العدّ وجلب البيانات بالتوازي (Parallel) لتقليل وقت الـ Request للنص
     const [total, documents] = await Promise.all([
       model.countDocuments(finalFilter),
       apiFeature.mongooseQuery
@@ -124,7 +126,7 @@ export const getAll = <DocType>(
     res.status(200).json({
       status: 'success',
       results: documents.length,
-      data: documents,
+      data: localizeData(documents, res.getLocale(), req.query.lang === 'all'),
       pagination: apiFeature.buildPagination(total)
     });
   };

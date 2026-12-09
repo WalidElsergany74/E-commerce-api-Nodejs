@@ -1,8 +1,12 @@
 import mongoose, { Schema, type Document } from 'mongoose';
 import { getBaseUrl } from '../../shared/utils/uploads';
+import {
+  localizedField,
+  type LocalizedText
+} from '../../shared/utils/localize';
 
 export interface IBrand extends Document {
-  name: string;
+  name: LocalizedText;
   slug?: string;
   image?: string;
   createdAt: Date;
@@ -11,14 +15,7 @@ export interface IBrand extends Document {
 
 const brandSchema = new Schema<IBrand>(
   {
-    name: {
-      type: String,
-      required: [true, 'Brand name is required'],
-      unique: true,
-      trim: true,
-      minlength: [3, 'Too short name'],
-      maxlength: [32, 'Too long brand name']
-    },
+    name: localizedField(2, 50, true),
     slug: {
       type: String,
       lowercase: true

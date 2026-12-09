@@ -1,15 +1,12 @@
 import { z } from 'zod';
 import {
   idParamSchema,
+  localizedTextSchema,
   mongoIdSchema
 } from '../../shared/validations/common.schema';
 
 const categoryBodySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(3, 'Category name is too short (min 3 characters)')
-    .max(32, 'Category name is too long (max 32 characters)'),
+  name: localizedTextSchema('Category name', 2, 50),
   image: z.string().trim().min(1, 'Category image cannot be empty').optional()
 });
 

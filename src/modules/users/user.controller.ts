@@ -68,7 +68,7 @@ export const updateUser = async (req: Request, res: Response) => {
   );
 
   if (!document) {
-    throw new AppError(`No document for this id ${id}`, 404);
+    throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id: String(id) }), 404);
   }
 
   res.status(200).json({
@@ -96,7 +96,7 @@ export const changePassword = async (req: Request, res: Response) => {
   );
 
   if (!document) {
-    throw new AppError(`No document for this id ${id}`, 404);
+    throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id: String(id) }), 404);
   }
 
   res.status(200).json({
@@ -115,11 +115,11 @@ export const deleteUser = factory.deleteOne(UserModel);
 // @access private
 export const getLoggedUserData = (
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction
 ) => {
   if (!req.user) {
-    return next(new AppError('You are not logged in', 401));
+    return next(new AppError(res.__('NOT_LOGGED_IN'), 401));
   }
   req.params.id = req.user._id.toString();
   next();
@@ -130,7 +130,7 @@ export const getLoggedUserData = (
 // @access private
 export const updateLoggedUserData = async (req: Request, res: Response) => {
   if (!req.user) {
-    throw new AppError('You are not logged in', 401);
+    throw new AppError(res.__('NOT_LOGGED_IN'), 401);
   }
   const document = await UserModel.findByIdAndUpdate(
     req.user._id,
@@ -148,7 +148,10 @@ export const updateLoggedUserData = async (req: Request, res: Response) => {
   );
 
   if (!document) {
-    throw new AppError(`No document for this id ${req.user._id}`, 404);
+    throw new AppError(
+      res.__('DOCUMENT_NOT_FOUND', { id: String(req.user._id) }),
+      404
+    );
   }
 
   res.status(200).json({
@@ -159,7 +162,7 @@ export const updateLoggedUserData = async (req: Request, res: Response) => {
 
 export const updateLoggedUserPassword = async (req: Request, res: Response) => {
   if (!req.user) {
-    throw new AppError('You are not logged in', 401);
+    throw new AppError(res.__('NOT_LOGGED_IN'), 401);
   }
   const document = await UserModel.findByIdAndUpdate(
     req.user._id,
@@ -173,7 +176,10 @@ export const updateLoggedUserPassword = async (req: Request, res: Response) => {
     }
   );
   if (!document) {
-    throw new AppError(`No document for this id ${req.user._id}`, 404);
+    throw new AppError(
+      res.__('DOCUMENT_NOT_FOUND', { id: String(req.user._id) }),
+      404
+    );
   }
   const token = createToken(document._id);
   res.status(200).json({
@@ -185,7 +191,7 @@ export const updateLoggedUserPassword = async (req: Request, res: Response) => {
 
 export const deleteLoggedUser = async (req: Request, res: Response) => {
   if (!req.user) {
-    throw new AppError('You are not logged in', 401);
+    throw new AppError(res.__('NOT_LOGGED_IN'), 401);
   }
   const document = await UserModel.findByIdAndUpdate(
     req.user._id,
@@ -193,11 +199,14 @@ export const deleteLoggedUser = async (req: Request, res: Response) => {
     { new: true }
   );
   if (!document) {
-    throw new AppError(`No document for this id ${req.user._id}`, 404);
+    throw new AppError(
+      res.__('DOCUMENT_NOT_FOUND', { id: String(req.user._id) }),
+      404
+    );
   }
   res.status(200).json({
     status: 'success',
-    message: 'Your account has been deactivated successfully',
+    message: res.__('ACCOUNT_DEACTIVATED_SUCCESS'),
     data: null
   });
 };
@@ -213,10 +222,10 @@ export const logoutUser = async (req: Request, res: Response) => {
     { new: true }
   );
   if (!user) {
-    throw new AppError(`No document for this id ${id}`, 404);
+    throw new AppError(res.__('DOCUMENT_NOT_FOUND', { id: String(id) }), 404);
   }
   res.status(200).json({
     status: 'success',
-    message: 'User logged out successfully'
+    message: res.__('USER_LOGOUT_SUCCESS')
   });
 };

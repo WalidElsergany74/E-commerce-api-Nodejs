@@ -22,7 +22,7 @@ const multerOptions = () => {
     if (file.mimetype.startsWith('image')) {
       cb(null, true);
     } else {
-      cb(new AppError('Only Images allowed', 400), false);
+      cb(new AppError(req.__('ONLY_IMAGES_ALLOWED'), 400), false);
     }
   };
   const upload = multer({

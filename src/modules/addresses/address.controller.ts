@@ -9,7 +9,7 @@ export const getAddresses = async (req: Request, res: Response) => {
   const user = await UserModel.findById(req.user?._id).select('addresses');
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(200).json({
@@ -24,15 +24,13 @@ export const getAddresses = async (req: Request, res: Response) => {
 // @access private (user)
 export const getSingleAddress = async (req: Request, res: Response) => {
   const user = await UserModel.findById(req.user?._id).select('addresses');
+  const addressId = String(req.params.addressId);
   const address = user?.addresses.find(
-    (addr) => addr._id.toString() === req.params.addressId
+    (addr) => addr._id.toString() === addressId
   );
 
   if (!address) {
-    throw new AppError(
-      `No address found for this id: ${req.params.addressId}`,
-      404
-    );
+    throw new AppError(res.__('ADDRESS_NOT_FOUND_ID', { id: addressId }), 404);
   }
 
   res.status(200).json({
@@ -52,12 +50,12 @@ export const addAddress = async (req: Request, res: Response) => {
   ).select('addresses');
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(201).json({
     status: 'success',
-    message: 'Address added successfully',
+    message: res.__('ADDRESS_ADDED'),
     results: user.addresses.length,
     data: user.addresses
   });
@@ -67,22 +65,20 @@ export const addAddress = async (req: Request, res: Response) => {
 // @route  DELETE /api/v1/addresses/:addressId
 // @access private (user)
 export const removeAddress = async (req: Request, res: Response) => {
+  const addressId = String(req.params.addressId);
   const user = await UserModel.findOneAndUpdate(
-    { _id: req.user?._id, 'addresses._id': req.params.addressId },
-    { $pull: { addresses: { _id: req.params.addressId } } },
+    { _id: req.user?._id, 'addresses._id': addressId },
+    { $pull: { addresses: { _id: addressId } } },
     { new: true }
   ).select('addresses');
 
   if (!user) {
-    throw new AppError(
-      `No address found for this id: ${req.params.addressId}`,
-      404
-    );
+    throw new AppError(res.__('ADDRESS_NOT_FOUND_ID', { id: addressId }), 404);
   }
 
   res.status(200).json({
     status: 'success',
-    message: 'Address removed successfully',
+    message: res.__('ADDRESS_REMOVED'),
     results: user.addresses.length,
     data: user.addresses
   });
@@ -99,12 +95,12 @@ export const clearAddresses = async (req: Request, res: Response) => {
   ).select('addresses');
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError(res.__('USER_NOT_FOUND'), 404);
   }
 
   res.status(200).json({
     status: 'success',
-    message: 'Addresses cleared successfully',
+    message: res.__('ADDRESS_CLEARED'),
     results: 0,
     data: []
   });

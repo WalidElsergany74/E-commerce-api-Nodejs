@@ -2,15 +2,12 @@ import { z } from 'zod';
 import {
   hexColorSchema,
   idParamSchema,
+  localizedTextSchema,
   mongoIdSchema
 } from '../../shared/validations/common.schema';
 
 const colorBodySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Color name is too short (min 2 characters)')
-    .max(32, 'Color name is too long (max 32 characters)'),
+  name: localizedTextSchema('Color name', 2, 50),
   hexCode: hexColorSchema
 });
 

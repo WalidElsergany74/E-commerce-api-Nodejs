@@ -28,3 +28,29 @@ export const phoneSchema = z
     EG_SA_PHONE_REGEX,
     'Invalid phone number (only Egyptian and Saudi mobile numbers are accepted)'
   );
+
+export const localizedTextSchema = (label: string, min: number, max: number) =>
+  z.preprocess(
+    (val) => {
+      if (typeof val === 'string' && val.trim().startsWith('{')) {
+        try {
+          return JSON.parse(val);
+        } catch {
+          return val;
+        }
+      }
+      return val;
+    },
+    z.object({
+      en: z
+        .string()
+        .trim()
+        .min(min, `${label} (en) must be at least ${min} characters`)
+        .max(max, `${label} (en) must be at most ${max} characters`),
+      ar: z
+        .string()
+        .trim()
+        .min(min, `${label} (ar) must be at least ${min} characters`)
+        .max(max, `${label} (ar) must be at most ${max} characters`)
+    })
+  );

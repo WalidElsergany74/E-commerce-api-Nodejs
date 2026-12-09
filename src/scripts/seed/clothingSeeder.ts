@@ -186,10 +186,10 @@ const seedCatalog = async (
   // 1. Categories
   for (const cat of CATEGORIES) {
     const doc = await CategoryModel.findOneAndUpdate(
-      { name: cat.name },
+      { 'name.en': cat.name },
       {
         $setOnInsert: {
-          name: cat.name,
+          name: { en: cat.name, ar: cat.name },
           slug: makeSlug(cat.name),
           image: cat.image
         }
@@ -205,10 +205,10 @@ const seedCatalog = async (
     if (!parentId) throw new Error(`Missing category id for "${sub.category}"`);
 
     const doc = await SubCategoryModel.findOneAndUpdate(
-      { name: sub.name },
+      { 'name.en': sub.name },
       {
         $setOnInsert: {
-          name: sub.name,
+          name: { en: sub.name, ar: sub.name },
           slug: makeSlug(sub.name),
           category: parentId
         }
@@ -221,10 +221,10 @@ const seedCatalog = async (
   // 3. Brands
   for (const brand of BRANDS) {
     const doc = await BrandModel.findOneAndUpdate(
-      { name: brand.name },
+      { 'name.en': brand.name },
       {
         $setOnInsert: {
-          name: brand.name,
+          name: { en: brand.name, ar: brand.name },
           slug: makeSlug(brand.name),
           image: brand.image
         }
@@ -252,10 +252,10 @@ const seedCatalog = async (
   // 5. Colors
   for (const color of COLORS) {
     const doc = await ColorModel.findOneAndUpdate(
-      { name: color.name },
+      { 'name.en': color.name },
       {
         $setOnInsert: {
-          name: color.name,
+          name: { en: color.name, ar: color.name },
           slug: makeSlug(color.name),
           hexCode: color.hexCode.toUpperCase()
         }
@@ -294,9 +294,9 @@ const seedCatalog = async (
       { slug },
       {
         $setOnInsert: {
-          title: p.title,
+          title: { en: p.title, ar: p.title },
           slug,
-          description: p.description,
+          description: { en: p.description, ar: p.description },
           price: p.price,
           ...(p.priceAfterDiscount !== undefined && {
             priceAfterDiscount: p.priceAfterDiscount

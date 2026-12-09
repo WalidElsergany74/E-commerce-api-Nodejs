@@ -1,7 +1,11 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import {
+  localizedField,
+  type LocalizedText
+} from '../../shared/utils/localize';
 
 export interface ISubCategory extends Document {
-  name: string;
+  name: LocalizedText;
   slug?: string;
   category: Types.ObjectId;
   createdAt: Date;
@@ -10,14 +14,7 @@ export interface ISubCategory extends Document {
 
 const subCategorySchema = new Schema<ISubCategory>(
   {
-    name: {
-      type: String,
-      required: [true, 'Subcategory name is required'],
-      unique: true,
-      trim: true,
-      minlength: [2, 'Too short name'],
-      maxlength: [32, 'Too long name']
-    },
+    name: localizedField(2, 50, true),
     slug: {
       type: String,
       lowercase: true

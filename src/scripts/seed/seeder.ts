@@ -10,10 +10,19 @@ dotenv.config({ path: '.env' });
 // Connect to DB
 dbConnection();
 
-// Read dummy products data
-const products = JSON.parse(
+// Read dummy products data (wrap plain strings as { en, ar })
+const rawProducts = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'products.json'), 'utf-8')
-);
+) as Record<string, any>[];
+
+const products = rawProducts.map((p) => ({
+  ...p,
+  title: typeof p.title === 'string' ? { en: p.title, ar: p.title } : p.title,
+  description:
+    typeof p.description === 'string'
+      ? { en: p.description, ar: p.description }
+      : p.description
+}));
 
 // Insert data into DB
 const insertData = async (): Promise<void> => {

@@ -19,7 +19,8 @@
     "seed:destroy": "tsx src/scripts/seed/seeder.ts -d",
     "seed:admin": "tsx src/scripts/seed/createAdmin.ts",
     "seed:clothing": "tsx src/scripts/seed/clothingSeeder.ts",
-    "seed:clothing:reset": "tsx src/scripts/seed/clothingSeeder.ts --reset"
+    "seed:clothing:reset": "tsx src/scripts/seed/clothingSeeder.ts --reset",
+    "migrate:i18n": "tsx src/scripts/migrations/migrateLocalized.ts"
   },
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
@@ -33,6 +34,7 @@
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^8.7.5",
     "hpp": "^0.2.3",
+    "i18n": "^0.15.4",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "9.11.4",
     "morgan": "^1.12.1",
@@ -50,6 +52,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/hpp": "^0.2.7",
+    "@types/i18n": "^0.13.12",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",

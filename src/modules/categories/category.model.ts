@@ -1,8 +1,12 @@
 import mongoose, { Schema, type Document } from 'mongoose';
 import { getBaseUrl } from '../../shared/utils/uploads';
+import {
+  localizedField,
+  type LocalizedText
+} from '../../shared/utils/localize';
 
 export interface ICategory extends Document {
-  name: string;
+  name: LocalizedText;
   slug?: string;
   image?: string;
   createdAt: Date;
@@ -11,14 +15,7 @@ export interface ICategory extends Document {
 
 const categorySchema = new Schema<ICategory>(
   {
-    name: {
-      type: String,
-      required: [true, 'Category name is required'],
-      unique: true,
-      trim: true,
-      minlength: [3, 'Too short name'],
-      maxlength: [32, 'Too long category name']
-    },
+    name: localizedField(2, 50, true),
     slug: {
       type: String,
       lowercase: true

@@ -1,4 +1,10 @@
 const MAX_LIMIT = 100;
+const LOCALIZED_NAME_MODELS = new Set([
+  'Categories',
+  'SubCategories',
+  'Brands',
+  'Colors'
+]);
 
 export interface PaginationResult {
   page: number;
@@ -28,7 +34,14 @@ class APIFeatures {
   // 1) Filter (exact match + gte/gt/lte/lt)
   filter() {
     const queryObj = { ...this.queryString };
-    const excludeFields = ['page', 'sort', 'limit', 'fields', 'keyword'];
+    const excludeFields = [
+      'page',
+      'sort',
+      'limit',
+      'fields',
+      'keyword',
+      'lang'
+    ];
     excludeFields.forEach((field) => delete queryObj[field]);
 
     let queryStr = JSON.stringify(queryObj);
@@ -53,7 +66,6 @@ class APIFeatures {
     return this;
   }
 
-  // بناء كائن الـ pagination بعد ما يرجع الـ total من Promise.all
   buildPagination(total: number): PaginationResult {
     const totalPages = Math.ceil(total / this.limit);
     const pagination: PaginationResult = {
@@ -71,9 +83,22 @@ class APIFeatures {
   }
 
   // 3) Sorting
-  sort() {
+  sort(modelName = '', lang = 'ar') {
     if (this.queryString.sort) {
-      const sortBy = String(this.queryString.sort).split(',').join(' ');
+      const sortBy = String(this.queryString.sort)
+        .split(',')
+        .map((token) => {
+          const desc = token.startsWith('-');
+          const field = desc ? token.slice(1) : token;
+          if (modelName === 'Products' && field === 'title') {
+            return `${desc ? '-' : ''}title.${lang}`;
+          }
+          if (LOCALIZED_NAME_MODELS.has(modelName) && field === 'name') {
+            return `${desc ? '-' : ''}name.${lang}`;
+          }
+          return token;
+        })
+        .join(' ');
       this.mongooseQuery = this.mongooseQuery.sort(sortBy);
     } else {
       this.mongooseQuery = this.mongooseQuery.sort('-createdAt');
@@ -92,27 +117,39 @@ class APIFeatures {
     return this;
   }
 
-  // 5) Searching by keyword
+  // 5) Searching by keyword (searches both en & ar on localized models)
   search(modelName = '') {
     if (this.queryString.keyword) {
       const keyword = String(this.queryString.keyword)
         .trim()
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-      const query =
-        modelName === 'Products'
-          ? {
-              $or: [
-                { title: { $regex: keyword, $options: 'i' } },
-                { description: { $regex: keyword, $options: 'i' } }
-              ]
-            }
-          : {
-              $or: [
-                { name: { $regex: keyword, $options: 'i' } },
-                { slug: { $regex: keyword, $options: 'i' } }
-              ]
-            };
+      let query: Record<string, any>;
+      if (modelName === 'Products') {
+        query = {
+          $or: [
+            { 'title.en': { $regex: keyword, $options: 'i' } },
+            { 'title.ar': { $regex: keyword, $options: 'i' } },
+            { 'description.en': { $regex: keyword, $options: 'i' } },
+            { 'description.ar': { $regex: keyword, $options: 'i' } }
+          ]
+        };
+      } else if (LOCALIZED_NAME_MODELS.has(modelName)) {
+        query = {
+          $or: [
+            { 'name.en': { $regex: keyword, $options: 'i' } },
+            { 'name.ar': { $regex: keyword, $options: 'i' } },
+            { slug: { $regex: keyword, $options: 'i' } }
+          ]
+        };
+      } else {
+        query = {
+          $or: [
+            { name: { $regex: keyword, $options: 'i' } },
+            { slug: { $regex: keyword, $options: 'i' } }
+          ]
+        };
+      }
 
       this.mongooseQuery = this.mongooseQuery.find(query);
     }

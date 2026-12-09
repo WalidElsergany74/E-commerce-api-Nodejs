@@ -5,14 +5,20 @@ import { CartModel } from '../cart';
 import { ProductModel } from '../products';
 import { UserModel } from '../users';
 import AppError from '../../shared/utils/appError';
+import { localizeData } from '../../shared/utils/localize';
 import OrderModel from './order.model';
 import * as factory from '../../shared/utils/handlersFactory';
 
 let stripeInstance: Stripe | null = null;
 
-const getStripe = (): Stripe => {
+const getStripe = (res?: Response): Stripe => {
   if (!process.env.STRIPE_SECRET_KEY) {
-    throw new AppError('Stripe secret key is not configured', 500);
+    throw new AppError(
+      res
+        ? res.__('STRIPE_NOT_CONFIGURED')
+        : 'Stripe secret key is not configured',
+      500
+    );
   }
   if (!stripeInstance) {
     stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -29,7 +35,7 @@ export const createOrder = async (
   next: NextFunction
 ) => {
   if (!req.user) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   // app settings
@@ -39,7 +45,7 @@ export const createOrder = async (
   // 1. Get cart by user and check if it exists and is not empty
   const cart = await CartModel.findOne({ user: req.user._id });
   if (!cart || cart.cart_items.length === 0) {
-    return next(new AppError('No cart for this user or cart is empty', 404));
+    return next(new AppError(res.__('ORDER_NO_CART'), 404));
   }
 
   // 2. Check if cart has discount and calculate total order price
@@ -75,7 +81,7 @@ export const createOrder = async (
   // 6. Send response
   res.status(201).json({
     status: 'success',
-    message: 'Order created successfully',
+    message: res.__('ORDER_CREATED'),
     data: order
   });
 };
@@ -92,7 +98,7 @@ export const filterOrdersForLoggedUser = (
   next: NextFunction
 ): void => {
   if (!req.user) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   res.locals.filterObject =
@@ -125,12 +131,15 @@ export const updateOrderToPaid = async (
   const order = await OrderModel.findById(req.params.id);
   if (!order) {
     return next(
-      new AppError(`No order found for this id: ${req.params.id}`, 404)
+      new AppError(
+        res.__('ORDER_NOT_FOUND_ID', { id: String(req.params.id) }),
+        404
+      )
     );
   }
 
   if (order.isPaid) {
-    return next(new AppError('Order is already marked as paid', 400));
+    return next(new AppError(res.__('ORDER_ALREADY_PAID'), 400));
   }
 
   order.isPaid = true;
@@ -140,8 +149,8 @@ export const updateOrderToPaid = async (
 
   res.status(200).json({
     status: 'success',
-    message: 'Order updated to paid successfully',
-    data: order
+    message: res.__('ORDER_PAID_SUCCESS'),
+    data: localizeData(order, res.getLocale(), req.query.lang === 'all')
   });
 };
 
@@ -156,12 +165,15 @@ export const updateOrderToDelivered = async (
   const order = await OrderModel.findById(req.params.id);
   if (!order) {
     return next(
-      new AppError(`No order found for this id: ${req.params.id}`, 404)
+      new AppError(
+        res.__('ORDER_NOT_FOUND_ID', { id: String(req.params.id) }),
+        404
+      )
     );
   }
 
   if (order.isDelivered) {
-    return next(new AppError('Order is already marked as delivered', 400));
+    return next(new AppError(res.__('ORDER_ALREADY_DELIVERED'), 400));
   }
 
   order.isDelivered = true;
@@ -171,8 +183,8 @@ export const updateOrderToDelivered = async (
 
   res.status(200).json({
     status: 'success',
-    message: 'Order updated to delivered successfully',
-    data: order
+    message: res.__('ORDER_DELIVERED_SUCCESS'),
+    data: localizeData(order, res.getLocale(), req.query.lang === 'all')
   });
 };
 
@@ -185,7 +197,7 @@ export const checkoutSession = async (
   next: NextFunction
 ) => {
   if (!req.user) {
-    return next(new AppError('Please log in to access this route', 401));
+    return next(new AppError(res.__('PLEASE_LOGIN'), 401));
   }
 
   // app settings
@@ -195,7 +207,7 @@ export const checkoutSession = async (
   // 1. Get cart by user and check if it exists and is not empty
   const cart = await CartModel.findOne({ user: req.user._id });
   if (!cart || cart.cart_items.length === 0) {
-    return next(new AppError('No cart for this user or cart is empty', 404));
+    return next(new AppError(res.__('ORDER_NO_CART'), 404));
   }
 
   // 2. Check if cart has discount and calculate total order price
@@ -204,7 +216,7 @@ export const checkoutSession = async (
     Math.round((cartPrice + taxPrice + shippingPrice) * 100) / 100;
 
   // 3. Create Stripe checkout session
-  const session = await getStripe().checkout.sessions.create({
+  const session = await getStripe(res).checkout.sessions.create({
     line_items: [
       {
         price_data: {
@@ -228,7 +240,7 @@ export const checkoutSession = async (
   // 4. Send session to response
   res.status(200).json({
     status: 'success',
-    message: 'successfully',
+    message: res.__('CHECKOUT_CREATED'),
     session
   });
 };
