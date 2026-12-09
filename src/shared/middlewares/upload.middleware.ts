@@ -25,7 +25,13 @@ const multerOptions = () => {
       cb(new AppError('Only Images allowed', 400), false);
     }
   };
-  const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+  const upload = multer({
+    storage: multerStorage,
+    fileFilter: multerFilter,
+    limits: {
+      fileSize: 5 * 1024 * 1024 // 5MB max per image
+    }
+  });
 
   return upload;
 };

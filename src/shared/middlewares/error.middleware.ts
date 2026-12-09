@@ -64,6 +64,12 @@ const globalError = (
   if (error.code === 11000) error = handleDuplicateFieldsDB(error);
   if (error.name === 'JsonWebTokenError') error = handleJwtValidSignature();
   if (error.name === 'TokenExpiredError') error = handleJwtExpired();
+  if (error.type === 'entity.too.large') {
+    error = new AppError('Request payload is too large (max 50kb)', 413);
+  }
+  if (error.code === 'LIMIT_FILE_SIZE') {
+    error = new AppError('File is too large (max 5MB per image)', 413);
+  }
 
   error.statusCode = error.statusCode || 500;
   error.status = error.status || 'error';

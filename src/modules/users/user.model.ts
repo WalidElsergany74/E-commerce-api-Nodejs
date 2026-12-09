@@ -146,6 +146,8 @@ const userSchema = new Schema<IUser>(
         delete ret.PasswordResetTokenExpire;
         delete ret.PasswordResetTokenVerify;
         delete ret.logoutAt;
+        delete ret.changePasswordAt;
+        delete ret.__v;
         return ret;
       }
     }

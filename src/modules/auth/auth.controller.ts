@@ -6,6 +6,7 @@ import UserModel from '../users/user.model';
 import AppError from '../../shared/utils/appError';
 import { sendEmail } from '../../shared/utils/sendEmail';
 import createToken from '../../shared/utils/createToken';
+import { sanitizeUser } from '../../shared/utils/sanitizeData';
 
 // @desc   Get Signup
 // @route  GET /api/v1/auth/signup
@@ -24,7 +25,7 @@ export const signUp = async (req: Request, res: Response) => {
   const token = createToken(newUser._id);
   // 3. Send response with token
   res.status(201).json({
-    data: newUser,
+    data: sanitizeUser(newUser),
     token
   });
 };
@@ -57,7 +58,7 @@ export const login = async (
   const token = createToken(user._id);
   // 4. send token
   res.status(200).json({
-    data: user,
+    data: sanitizeUser(user),
     token
   });
 };

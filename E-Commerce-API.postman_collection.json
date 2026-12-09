@@ -2,13 +2,18 @@
   "info": {
     "_postman_id": "e7c3f840-9a61-4d2a-b5e1-202611280002",
     "name": "E-Commerce API (Express 5 + TypeScript + Zod)",
-    "description": "Complete Postman collection for the E-Commerce REST API (TypeScript + Zod 422 + Express 5 + Mongoose 9). Includes Catalog, Auth, User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested under Products), Wishlist, Addresses, Coupons (Admin & Manager), and Cart (unified populated responses + lightweight /count + apply-coupon). All DELETE endpoints return HTTP 200 OK with a JSON confirmation message.",
+    "description": "Complete Postman collection for the E-Commerce REST API (Express 5 + TypeScript + Zod 422 + Mongoose 9 + Vercel Serverless). Includes Health & Anti-CSRF Token (Signed Double-Submit Cookie), Catalog, Auth, User Profile (/me), Users Management (Admin & Manager), Reviews (Direct + Nested), Wishlist, Addresses, Coupons, Cart, Orders & Stripe Checkout + Webhook, Rate Limiting (300/15m API, 20/15m Auth), HPP, 50kb Max JSON Payload, Compression, CORS, and Error/Security Scenarios. A collection-level Pre-request Script automatically fetches and attaches the Anti-CSRF token (x-csrf-token + Cookie) on state-changing requests (POST, PUT, PATCH, DELETE).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
+      "key": "hostUrl",
+      "value": "https://e-commerce-api-nodejs-three.vercel.app",
+      "type": "string"
+    },
+    {
       "key": "baseUrl",
-      "value": "http://localhost:8000/api/v1",
+      "value": "{{hostUrl}}/api/v1",
       "type": "string"
     },
     {
@@ -70,9 +75,169 @@
       "key": "token",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "665fd111c4d5e6f7a8b9d111",
+      "type": "string"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrfCookie",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrfHost",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
+    {
+      "name": "0. Health & Security (CSRF)",
+      "description": "Health check and Anti-CSRF token endpoints. State-changing requests (POST, PUT, PATCH, DELETE) under /api require a valid signed CSRF cookie + x-csrf-token header.",
+      "item": [
+        {
+          "name": "Health Check (API Status)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{hostUrl}}/",
+              "host": [
+                "{{hostUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Public health check endpoint — verifies the Express API is running (works without DB or CSRF)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Running",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{hostUrl}}/",
+                  "host": [
+                    "{{hostUrl}}"
+                  ],
+                  "path": [
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"E-Commerce API is running\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Anti-CSRF Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/csrf-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "csrf-token"
+              ]
+            },
+            "description": "Public safe GET endpoint — issues a signed HMAC-SHA256 Anti-CSRF token, sets the `csrf_token` HttpOnly cookie, and auto-saves `csrfToken` & `csrfCookie` into collection variables."
+          },
+          "response": [
+            {
+              "name": "200 OK - CSRF Token Issued",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/csrf-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "csrf-token"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"csrfToken\": \"9f86d081884c7d659a2feaa0c55ad015...a1b2c3d4\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.csrfToken) {",
+                  "    pm.collectionVariables.set(\"csrfToken\", jsonData.csrfToken);",
+                  "    pm.collectionVariables.set(\"csrfHost\", pm.variables.replaceIn(\"{{hostUrl}}\"));",
+                  "  }",
+                  "  const setCookie = pm.response.headers.get(\"set-cookie\") || \"\";",
+                  "  const match = setCookie.match(/csrf_token=([^;]+)/);",
+                  "  if (match) {",
+                  "    pm.collectionVariables.set(\"csrfCookie\", \"csrf_token=\" + match[1]);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "1. Categories",
       "item": [
@@ -296,6 +461,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -562,6 +732,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -706,6 +881,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1034,6 +1214,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1187,6 +1372,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1323,6 +1513,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1560,6 +1755,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1719,6 +1919,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -1813,6 +2018,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2102,6 +2312,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2259,6 +2474,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2357,6 +2577,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2646,6 +2871,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -2844,6 +3074,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3026,6 +3261,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3348,6 +3588,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3501,6 +3746,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3637,6 +3887,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -3946,6 +4201,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4099,6 +4359,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4281,6 +4546,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4715,6 +4985,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -4864,6 +5139,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5059,6 +5339,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5189,6 +5474,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5319,6 +5609,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5562,6 +5857,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5723,6 +6023,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5881,6 +6186,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -5949,6 +6259,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6322,6 +6637,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6500,6 +6820,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6640,6 +6965,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6732,6 +7062,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -6836,6 +7171,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7162,6 +7502,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7360,6 +7705,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7588,6 +7938,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -7821,6 +8176,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -7980,6 +8340,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8122,6 +8487,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8330,6 +8700,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8497,6 +8872,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8837,6 +9217,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -8989,6 +9374,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9123,6 +9513,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9390,6 +9785,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9543,6 +9943,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9633,6 +10038,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -9877,6 +10287,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10034,6 +10449,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10174,6 +10594,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10264,6 +10689,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10365,6 +10795,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "auth": {
@@ -10426,7 +10861,874 @@
       ]
     },
     {
-      "name": "18. Error Scenarios",
+      "name": "18. Orders & Stripe Checkout",
+      "description": "Cash orders, Stripe Checkout card sessions, order management (paid/delivered), and Stripe Webhook reference.",
+      "item": [
+        {
+          "name": "Create Cash Order [User Only]",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "User Only — Creates a cash order from the logged-in user cart, decrements product stock, increments sold count, clears cart, and saves `orderId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Cash Order Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"_id\": \"665fd111c4d5e6f7a8b9d111\",\n    \"user\": {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Ahmed Hassan\",\n      \"email\": \"ahmed@example.com\",\n      \"phone\": \"01098765432\"\n    },\n    \"cart_items\": [\n      {\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"imageCover\": \"https://e-commerce-api-nodejs-three.vercel.app/products/iphone-16-pro.jpeg\"\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"shippingAddress\": {\n      \"details\": \"15 Tahrir Street, Apt 4\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    },\n    \"taxPrice\": 0,\n    \"shippingPrice\": 0,\n    \"totalOrderPrice\": 2198,\n    \"paymentMethodType\": \"cash\",\n    \"isPaid\": false,\n    \"isDelivered\": false,\n    \"createdAt\": \"2026-12-09T00:00:00.000Z\",\n    \"updatedAt\": \"2026-12-09T00:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found - Empty Cart",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No cart for this user or cart is empty\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Validation Failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"shippingAddress\",\n      \"message\": \"Invalid input: expected object, received undefined\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData && jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set(\"orderId\", jsonData.data._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Stripe Checkout Session [User Only]",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            },
+            "description": "User Only — Creates a Stripe Checkout session (currency: EGP) from the logged-in user cart and attaches `shippingAddress` in session metadata. Open `session.url` to complete payment; Stripe then triggers `POST /webhook` to create the paid card order automatically.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Stripe Session Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "checkout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"successfully\",\n  \"session\": {\n    \"id\": \"cs_test_a1b2c3d4e5f6\",\n    \"object\": \"checkout.session\",\n    \"amount_total\": 219800,\n    \"currency\": \"egp\",\n    \"customer_email\": \"ahmed@example.com\",\n    \"client_reference_id\": \"665fc999c4d5e6f7a8b9c000\",\n    \"mode\": \"payment\",\n    \"url\": \"https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4e5f6\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found - Empty Cart",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "checkout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingAddress\": {\n    \"details\": \"15 Tahrir Street, Apt 4\",\n    \"phone\": \"01012345678\",\n    \"city\": \"Cairo\",\n    \"postalCode\": \"11511\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"No cart for this user or cart is empty\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Orders [User: Own | Admin & Manager: All]",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=10&sort=-createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                }
+              ]
+            },
+            "description": "Logged-in users receive only their own orders; `admin` and `manager` receive all orders with pagination and populated user/product fields."
+          },
+          "response": [
+            {
+              "name": "200 OK - Orders List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders?page=1&limit=10&sort=-createdAt",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"results\": 1,\n  \"data\": [\n    {\n      \"_id\": \"665fd111c4d5e6f7a8b9d111\",\n      \"user\": {\n        \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n        \"name\": \"Ahmed Hassan\",\n        \"email\": \"ahmed@example.com\",\n        \"phone\": \"01098765432\"\n      },\n      \"cart_items\": [\n        {\n          \"product\": {\n            \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n            \"title\": \"iPhone 16 Pro\",\n            \"imageCover\": \"https://e-commerce-api-nodejs-three.vercel.app/products/iphone-16-pro.jpeg\"\n          },\n          \"color\": \"Black\",\n          \"size\": \"256GB\",\n          \"quantity\": 2,\n          \"price\": 1099\n        }\n      ],\n      \"shippingAddress\": {\n        \"details\": \"15 Tahrir Street, Apt 4\",\n        \"phone\": \"01012345678\",\n        \"city\": \"Cairo\",\n        \"postalCode\": \"11511\"\n      },\n      \"taxPrice\": 0,\n      \"shippingPrice\": 0,\n      \"totalOrderPrice\": 2198,\n      \"paymentMethodType\": \"cash\",\n      \"isPaid\": false,\n      \"isDelivered\": false,\n      \"createdAt\": \"2026-12-09T00:00:00.000Z\",\n      \"updatedAt\": \"2026-12-09T00:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"per_page\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Order [User: Own | Admin & Manager: All]",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "Retrieves a single order by ID (users can only view their own orders)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Order Details",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"_id\": \"665fd111c4d5e6f7a8b9d111\",\n    \"user\": {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Ahmed Hassan\",\n      \"email\": \"ahmed@example.com\",\n      \"phone\": \"01098765432\"\n    },\n    \"cart_items\": [\n      {\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"imageCover\": \"https://e-commerce-api-nodejs-three.vercel.app/products/iphone-16-pro.jpeg\"\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"shippingAddress\": {\n      \"details\": \"15 Tahrir Street, Apt 4\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    },\n    \"taxPrice\": 0,\n    \"shippingPrice\": 0,\n    \"totalOrderPrice\": 2198,\n    \"paymentMethodType\": \"cash\",\n    \"isPaid\": false,\n    \"isDelivered\": false,\n    \"createdAt\": \"2026-12-09T00:00:00.000Z\",\n    \"updatedAt\": \"2026-12-09T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark Order as Paid [Admin, Manager]",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "paid"
+              ]
+            },
+            "description": "Admin & Manager Only — Marks an unpaid order as paid (`isPaid: true`, sets `paidAt`). Returns 400 if already paid."
+          },
+          "response": [
+            {
+              "name": "200 OK - Marked as Paid",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/paid",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "paid"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Order updated to paid successfully\",\n  \"data\": {\n    \"_id\": \"665fd111c4d5e6f7a8b9d111\",\n    \"user\": {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Ahmed Hassan\",\n      \"email\": \"ahmed@example.com\",\n      \"phone\": \"01098765432\"\n    },\n    \"cart_items\": [\n      {\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"imageCover\": \"https://e-commerce-api-nodejs-three.vercel.app/products/iphone-16-pro.jpeg\"\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"shippingAddress\": {\n      \"details\": \"15 Tahrir Street, Apt 4\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    },\n    \"taxPrice\": 0,\n    \"shippingPrice\": 0,\n    \"totalOrderPrice\": 2198,\n    \"paymentMethodType\": \"cash\",\n    \"isPaid\": true,\n    \"isDelivered\": false,\n    \"createdAt\": \"2026-12-09T00:00:00.000Z\",\n    \"updatedAt\": \"2026-12-09T00:00:00.000Z\",\n    \"paidAt\": \"2026-12-09T00:10:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Already Paid",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/paid",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "paid"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Order is already marked as paid\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark Order as Delivered [Admin, Manager]",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/delivered",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "delivered"
+              ]
+            },
+            "description": "Admin & Manager Only — Marks an undelivered order as delivered (`isDelivered: true`, sets `deliveredAt`). Returns 400 if already delivered."
+          },
+          "response": [
+            {
+              "name": "200 OK - Marked as Delivered",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/delivered",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "delivered"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Order updated to delivered successfully\",\n  \"data\": {\n    \"_id\": \"665fd111c4d5e6f7a8b9d111\",\n    \"user\": {\n      \"_id\": \"65f1a666c4d5e6f7a8b9c666\",\n      \"name\": \"Ahmed Hassan\",\n      \"email\": \"ahmed@example.com\",\n      \"phone\": \"01098765432\"\n    },\n    \"cart_items\": [\n      {\n        \"product\": {\n          \"_id\": \"65f1d333c4d5e6f7a8b9c333\",\n          \"title\": \"iPhone 16 Pro\",\n          \"imageCover\": \"https://e-commerce-api-nodejs-three.vercel.app/products/iphone-16-pro.jpeg\"\n        },\n        \"color\": \"Black\",\n        \"size\": \"256GB\",\n        \"quantity\": 2,\n        \"price\": 1099\n      }\n    ],\n    \"shippingAddress\": {\n      \"details\": \"15 Tahrir Street, Apt 4\",\n      \"phone\": \"01012345678\",\n      \"city\": \"Cairo\",\n      \"postalCode\": \"11511\"\n    },\n    \"taxPrice\": 0,\n    \"shippingPrice\": 0,\n    \"totalOrderPrice\": 2198,\n    \"paymentMethodType\": \"cash\",\n    \"isPaid\": false,\n    \"isDelivered\": true,\n    \"createdAt\": \"2026-12-09T00:00:00.000Z\",\n    \"updatedAt\": \"2026-12-09T00:00:00.000Z\",\n    \"deliveredAt\": \"2026-12-09T01:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Already Delivered",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/delivered",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "delivered"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Order is already marked as delivered\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Stripe Webhook (Reference - Called by Stripe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "stripe-signature",
+                "value": "t=1700000000,v1=replace_with_stripe_cli_signature",
+                "description": "Generated automatically by Stripe servers or Stripe CLI"
+              }
+            ],
+            "url": {
+              "raw": "{{hostUrl}}/webhook",
+              "host": [
+                "{{hostUrl}}"
+              ],
+              "path": [
+                "webhook"
+              ]
+            },
+            "description": "Server-to-Server endpoint called directly by Stripe on `checkout.session.completed`. Exempt from Anti-CSRF (uses raw body + `stripe-signature` verification via `STRIPE_WEBHOOK_SECRET_KEY`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_test_webhook\",\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_a1b2c3d4\",\n      \"amount_total\": 219800,\n      \"customer_email\": \"ahmed@example.com\",\n      \"client_reference_id\": \"665fc999c4d5e6f7a8b9c000\",\n      \"metadata\": {\n        \"details\": \"15 Tahrir Street, Apt 4\",\n        \"phone\": \"01012345678\",\n        \"city\": \"Cairo\",\n        \"postalCode\": \"11511\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Event Received",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{hostUrl}}/webhook",
+                  "host": [
+                    "{{hostUrl}}"
+                  ],
+                  "path": [
+                    "webhook"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"received\": true\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid Signature",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{hostUrl}}/webhook",
+                  "host": [
+                    "{{hostUrl}}"
+                  ],
+                  "path": [
+                    "webhook"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "Webhook Error: No signatures found matching the expected signature for payload"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "19. Error & Security Scenarios",
       "item": [
         {
           "name": "Unknown Route (404 Not Found)",
@@ -10627,6 +11929,11 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
               }
             ],
             "url": {
@@ -10676,8 +11983,265 @@
               "body": "{\n  \"status\": \"fail\",\n  \"message\": \"You are not allowed to access this route\"\n}"
             }
           ]
+        },
+        {
+          "name": "State-Changing Request Without CSRF Token (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Intentionally omits `x-csrf-token` (skipped by collection Pre-request script because name includes `Without CSRF`) to verify Anti-CSRF protection returns 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"Password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "403 Forbidden - Missing CSRF Token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Invalid or missing CSRF token\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Duplicate Query Params - HPP Protection (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=price&sort=-sold&page=1&page=1&colors={{colorId}}&colors={{colorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "price"
+                },
+                {
+                  "key": "sort",
+                  "value": "-sold"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "colors",
+                  "value": "{{colorId}}"
+                },
+                {
+                  "key": "colors",
+                  "value": "{{colorId}}"
+                }
+              ]
+            },
+            "description": "Demonstrates `hpp` middleware: non-whitelisted duplicates (`sort`, `page`) collapse to the last value instead of crashing, while whitelisted filter arrays (`colors`, `sizes`, `price`, etc.) remain allowed."
+          },
+          "response": []
+        },
+        {
+          "name": "Payload Too Large > 50kb Reference (413)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}",
+                "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sending any JSON body larger than `50kb` is rejected by `express.json({ limit: \"50kb\" })` with HTTP 413.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Paste > 50KB of JSON text here to trigger 413 Payload Too Large\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "413 Payload Too Large",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}",
+                    "description": "Anti-CSRF token from GET /api/v1/csrf-token (auto-filled by collection Pre-request script)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Payload Too Large",
+              "code": 413,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"fail\",\n  \"message\": \"Request payload is too large (max 50kb)\"\n}"
+            }
+          ]
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const method = pm.request.method.toUpperCase();",
+          "const stateChanging = [\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(method);",
+          "const rawUrl = pm.request.url.toString();",
+          "const reqName = (pm.info && pm.info.requestName ? pm.info.requestName : \"\").toLowerCase();",
+          "const skipCsrf = rawUrl.includes(\"/webhook\") || reqName.includes(\"without csrf\");",
+          "",
+          "if (stateChanging && !skipCsrf) {",
+          "  const currentHost = pm.variables.replaceIn(\"{{hostUrl}}\");",
+          "  const savedToken = pm.collectionVariables.get(\"csrfToken\");",
+          "  const savedCookie = pm.collectionVariables.get(\"csrfCookie\");",
+          "  const savedHost = pm.collectionVariables.get(\"csrfHost\");",
+          "",
+          "  if (!savedToken || !savedCookie || savedHost !== currentHost) {",
+          "    const csrfUrl = pm.variables.replaceIn(\"{{baseUrl}}/csrf-token\");",
+          "    pm.sendRequest({ url: csrfUrl, method: \"GET\" }, function (err, res) {",
+          "      if (!err && res && res.code === 200) {",
+          "        const json = res.json();",
+          "        if (json && json.csrfToken) {",
+          "          pm.collectionVariables.set(\"csrfToken\", json.csrfToken);",
+          "          pm.collectionVariables.set(\"csrfHost\", currentHost);",
+          "          pm.request.headers.upsert({ key: \"x-csrf-token\", value: json.csrfToken });",
+          "          const setCookie = res.headers.get(\"set-cookie\") || \"\";",
+          "          const match = setCookie.match(/csrf_token=([^;]+)/);",
+          "          if (match) {",
+          "            const cookieVal = \"csrf_token=\" + match[1];",
+          "            pm.collectionVariables.set(\"csrfCookie\", cookieVal);",
+          "            pm.request.headers.upsert({ key: \"Cookie\", value: cookieVal });",
+          "          }",
+          "        }",
+          "      }",
+          "    });",
+          "  } else {",
+          "    pm.request.headers.upsert({ key: \"x-csrf-token\", value: savedToken });",
+          "    if (!pm.request.headers.has(\"Cookie\")) {",
+          "      pm.request.headers.upsert({ key: \"Cookie\", value: savedCookie });",
+          "    }",
+          "  }",
+          "}"
+        ]
+      }
     }
   ]
 }
