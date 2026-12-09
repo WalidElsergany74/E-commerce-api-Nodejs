@@ -9,6 +9,7 @@ export interface OpenApiServer {
 export interface OpenApiDocument {
   openapi: '3.0.3';
   info: OpenApiRecord;
+  externalDocs?: { description: string; url: string };
   servers: OpenApiServer[];
   tags: Array<{ name: string; description: string }>;
   components: OpenApiRecord;

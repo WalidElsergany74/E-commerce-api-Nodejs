@@ -59,12 +59,16 @@ export const buildOpenApiDocument = (
       version: '1.0.0',
       description: API_DESCRIPTION,
       contact: {
-        name: 'Walid Elsergany',
-        url: 'https://github.com/WalidElsergany74/E-commerce-api-Nodejs'
+        name: 'Walid Elsergany (LinkedIn)',
+        url: 'https://www.linkedin.com/in/walid-elsergany-3937431b7/'
       },
       license: {
         name: 'ISC'
       }
+    },
+    externalDocs: {
+      description: 'GitHub Repository',
+      url: 'https://github.com/WalidElsergany74/E-commerce-api-Nodejs'
     },
     servers,
     tags: [
